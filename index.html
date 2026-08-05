@@ -210,6 +210,12 @@
   .prompt-reveal summary:hover{color:var(--ink-soft);}
   .prompt-reveal-body{margin-top:8px; background:rgba(0,0,0,.22); border-radius:12px; padding:12px 14px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.5px; line-height:1.6; color:var(--ink-soft); white-space:pre-wrap; word-break:break-word; max-height:220px; overflow-y:auto;}
 
+  .prompt-build-box{margin-top:6px;}
+  .prompt-edit-area{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; min-height:190px;}
+  .mission-box{margin-top:16px; background:var(--c3-tint); border-radius:14px; padding:14px 16px;}
+  .mission-box b{font-family:'Jua',sans-serif; font-size:12px; display:block; margin-bottom:6px; color:var(--ink);}
+  .mission-box p{font-size:12.5px; line-height:1.6; margin:0; color:var(--ink-soft);}
+
   .demo-fill-btn{display:none; font-size:11.5px; padding:6px 12px; margin:6px 0 2px;}
   body.demo-active .demo-fill-btn{display:inline-flex; align-items:center; gap:4px;}
   .demo-banner{display:none; background:var(--c3); color:#241C00; font-family:'Jua',sans-serif; font-size:11px; text-align:center; padding:6px; border-radius:100px; margin-bottom:10px;}
@@ -444,14 +450,14 @@
       <div class="page-head">
         <span class="ghost-num">05</span>
         <span class="page-num">🛠️ STAGE 05 · BUILD</span>
-        <h2>선택한 화면을 실제로 작동하게 만들어요</h2>
-        <div class="concept-badge">📚 <b>린 스타트업 · MVP</b> — 최소 기능으로 빠르게 검증하기</div>
-        <p class="guide"><span class="gtag">GUIDE</span>이 화면에서 사용자가 가장 먼저 누를 버튼이나 동작을 정해봐요.</p>
+        <h2>AI에게 이 화면을 만들어달라고 요청할 프롬프트를 완성해요</h2>
+        <div class="concept-badge">📚 <b>린 스타트업 · MVP</b> + <b>AI 프롬프팅</b> — 좋은 프롬프트가 좋은 MVP를 만든다</div>
+        <p class="guide"><span class="gtag">GUIDE</span>이 화면에서 사용자가 가장 먼저 누를 버튼이나 동작을 정해봐요. 구체적으로 적을수록 AI가 더 정확하게 만들어줘요.</p>
       </div>
       <button type="button" class="secondary-btn demo-fill-btn" onclick="fillDemo('stage5form')" style="margin-top:16px;">✨ 예시로 채우기</button>
       <input type="text" class="single-input" id="priorityFeature" placeholder="예: 혼잡도 확인하기 버튼을 누르면 대기 인원이 표시됨" style="margin-top:16px;">
       <div class="example-box"><b>📝 예시</b>"혼잡도 확인하기" 버튼을 누르면 지금 대기 인원과 예상 대기시간이 화면에 표시됨</div>
-      <div class="btn-row"><button class="step-btn" id="btn-5" onclick="submitStep5()">이 화면 프로토타입으로 만들기</button></div>
+      <div class="btn-row"><button class="step-btn" id="btn-5" onclick="submitStep5()">AI에게 보낼 프롬프트 만들기</button></div>
       <div class="result" id="result-5"></div>
     </section>
 
@@ -508,7 +514,7 @@ let state = {
   hmwSentence:'', reflectQ:['',''], reflectA:['',''], problemAssessment:'', problemInsight:'',
   ideaA:'', ideaB:'', selectedIdea:null, businessModel:null,
   canvasRisk:'', riskReflection:'', screens:['','',''], gamify:'', flagshipIndex:null, mapReflection:'', mapRecommendation:null,
-  priorityFeature:'', objectionQuestion:'', objectionAnswer:'', pitchScript:'', protoCode:'',
+  priorityFeature:'', objectionQuestion:'', objectionAnswer:'', pitchScript:'', finalPrompt:'',
   freeChatLogs:{}, demoMode:false
 };
 
@@ -928,31 +934,53 @@ function checkStation4Ready(){
 function goToStation5(){ state.mapReflection = (el('map-reflect') && el('map-reflect').value.trim()) || ''; markDone(4); unlockPage(5); }
 
 /* STATION 5 : BUILD */
-async function submitStep5(){
+function buildStage5Prompt(feature, flagshipScreen){
+  return `우리가 프로토타입으로 만들 화면은 "${flagshipScreen}"이야. 이 서비스의 게임화 요소는 "${state.gamify}"이고, 이 화면의 핵심 동작은 "${feature}"야.\n\n이 화면 하나를 실제로 작동하는 프로토타입 코드로 만들어줘. 조건:\n1) <style> 블록 하나와 그 아래 이어지는 HTML 마크업만 작성해 (DOCTYPE, html, head, body 태그는 쓰지 마)\n2) 화면 제목과 핵심 동작(${feature})을 중심으로 구성해줘\n3) 버튼을 누르면 화면 안의 텍스트나 상태가 실제로 바뀌는 간단한 자바스크립트를 10줄 이내로 추가해서, 정적인 화면이 아니라 실제로 눌러볼 수 있게 만들어줘\n4) 밝고 친근한 색상과 여백을 사용한 깔끔한 디자인으로 만들어\n5) 코드는 최대한 간결하게, 설명이나 주석 없이 코드만 출력해 (마크다운 코드펜스도 쓰지 마)`;
+}
+function submitStep5(){
   const feature = el('priorityFeature').value.trim();
   if(!feature){ el('priorityFeature').style.borderColor='#FF5C7A'; el('priorityFeature').focus(); return; }
   state.priorityFeature = feature;
   const flagshipScreen = state.screens[state.flagshipIndex];
-  el('btn-5').disabled = true; showLoading('result-5');
-  const prompt = `우리가 프로토타입으로 만들 화면은 "${flagshipScreen}"이야. 이 서비스의 게임화 요소는 "${state.gamify}"이고, 이 화면의 핵심 동작은 "${feature}"야.\n\n이 화면 하나를 실제로 작동하는 프로토타입 코드로 만들어줘. 조건:\n1) <style> 블록 하나와 그 아래 이어지는 HTML 마크업만 작성해 (DOCTYPE, html, head, body 태그는 쓰지 마)\n2) 화면 제목과 핵심 동작(${feature})을 중심으로 구성해줘\n3) 버튼을 누르면 화면 안의 텍스트나 상태가 실제로 바뀌는 간단한 자바스크립트를 10줄 이내로 추가해서, 정적인 화면이 아니라 실제로 눌러볼 수 있게 만들어줘\n4) 밝고 친근한 색상과 여백을 사용한 깔끔한 디자인으로 만들어\n5) 코드는 최대한 간결하게, 설명이나 주석 없이 코드만 출력해 (마크다운 코드펜스도 쓰지 마)`;
+  const prompt = buildStage5Prompt(feature, flagshipScreen);
+  el('result-5').innerHTML = `
+    <div class="prompt-build-box">
+      <span class="field-label">✍️ AI에게 보낼 프롬프트 — 직접 다듬어도 좋아요</span>
+      <textarea id="finalPromptArea" class="prompt-edit-area" rows="9">${escapeHtml(prompt)}</textarea>
+      <div class="btn-row"><button class="secondary-btn" id="btn-5-feedback" onclick="getPromptFeedback()">AI에게 프롬프트 피드백 받기</button></div>
+      <div class="result" id="result-5-feedback"></div>
+    </div>
+    <div class="mission-box">
+      <b>🎯 수업 후 미션</b>
+      <p>이 프롬프트를 복사해서 ChatGPT나 Claude.ai 같은 AI 챗봇에 직접 붙여넣어 보세요. 실제로 어떤 화면이 만들어지는지 확인하고, 우리 팀이 상상한 것과 얼마나 비슷한지 비교해보세요.</p>
+    </div>
+    <p class="chat-gate-hint">➡️ 위에서 AI 피드백을 최소 1번 받아야 다음으로 넘어갈 수 있어요</p>
+    <div class="btn-row"><button class="step-btn" id="btn-nextto6" onclick="goToStation6()" disabled>다음으로 → 테스트·피치</button></div>`;
+}
+async function getPromptFeedback(){
+  const promptEl = el('finalPromptArea');
+  const promptText = promptEl ? promptEl.value.trim() : '';
+  if(!promptText) return;
+  el('btn-5-feedback').disabled = true; showLoading('result-5-feedback');
+  const metaPrompt = `아래는 학생 팀이 AI에게 프로토타입 화면을 만들어달라고 요청하려는 프롬프트야:\n"""\n${promptText}\n"""\n\n이 프롬프트가 화면의 목적, 핵심 동작, 디자인 방향을 충분히 구체적으로 담고 있는지 비판적으로 평가해줘. 빠졌거나 모호한 부분이 있다면 짚어주고, 더 좋은 결과를 얻기 위한 개선 아이디어를 1~2개 제안해줘. 반드시 아래 JSON 형식으로만 답해:\n{"score":숫자(1~5), "feedback":"...", "suggestion":"..."}\nfeedback은 80자 이내, suggestion은 80자 이내로.`;
   try{
-    const raw = await callClaude(prompt, 3000);
-    const code = stripFence(raw,'html');
-    state.protoCode = code;
-    el('result-5').innerHTML = `
-      <div class="browser-frame">
-        <div class="browser-chrome"><span></span><span></span><span></span><div class="url">${escapeHtml(state.teamName.toLowerCase().replace(/\s+/g,''))}.app</div></div>
-        <iframe id="proto-frame" title="프로토타입 미리보기"></iframe>
-      </div>
-      <div class="proto-cheer">🎉 "${escapeHtml(flagshipScreen.split(/[-–—]/)[0].trim())}" 화면 완성!</div>
-      ${promptRevealHtml(prompt)}
-      <div class="btn-row" style="justify-content:center;"><button class="step-btn" onclick="goToStation6()">다음으로 → 테스트·피치</button></div>`;
-    el('proto-frame').srcdoc = code;
+    const raw = await callClaude(metaPrompt);
+    let data;
+    try{ data = JSON.parse(stripFence(raw,'json')); }
+    catch(e){ el('result-5-feedback').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(raw)}</div>`; el('btn-5-feedback').disabled=false; return; }
+    const scoreNum = Math.max(1, Math.min(5, Number(data.score)||3));
+    el('result-5-feedback').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${'⭐'.repeat(scoreNum)}<br>${escapeHtml(data.feedback||'')}</div>${insightHtml(data.suggestion)}${promptRevealHtml(metaPrompt)}`;
+    el('btn-5-feedback').disabled = false;
+    el('btn-nextto6').disabled = false;
   }catch(e){
-    showError('result-5', e.message, 'submitStep5'); el('btn-5').disabled=false;
+    showError('result-5-feedback', e.message, 'getPromptFeedback'); el('btn-5-feedback').disabled=false;
   }
 }
-function goToStation6(){ markDone(5); unlockPage(6); }
+function goToStation6(){
+  const promptEl = el('finalPromptArea');
+  state.finalPrompt = promptEl ? promptEl.value.trim() : '';
+  markDone(5); unlockPage(6);
+}
 
 /* STATION 6 : TEST & PITCH */
 async function submitStep6a(){
@@ -1026,6 +1054,7 @@ function downloadSummary(){
   .chat-user{color:#5B4FC4;} .chat-ai{color:#333;}
   .pitch{background:linear-gradient(135deg,#8C7AFF,#B26CE0 45%,#FF6B6B); color:#fff; border-radius:16px; padding:22px; white-space:pre-wrap; font-weight:600;}
   code{white-space:pre-wrap; font-size:11px; display:block; background:#111; color:#7CFC9A; padding:12px; border-radius:8px; overflow-x:auto;}
+  .mission-note{margin-top:10px; font-size:12.5px; background:#FFF3E0; border-radius:10px; padding:10px 12px; color:#7A5A2E;}
   @media print{ body{margin:0;} .sec{break-inside:avoid;} }
 </style></head>
 <body>
@@ -1081,11 +1110,12 @@ function downloadSummary(){
 
   <div class="sec">
     <span class="badge">STAGE 05 · BUILD</span>
-    <h2>프로토타입</h2>
+    <h2>AI 프롬프트</h2>
     <p><b>화면:</b> ${esc(flagshipScreen)}</p>
     <p><b>핵심 동작:</b> ${esc(state.priorityFeature)}</p>
-    <h3>생성된 코드</h3>
-    <code>${esc(state.protoCode)}</code>
+    <h3>우리 팀이 완성한 프롬프트</h3>
+    <code>${esc(state.finalPrompt)}</code>
+    <div class="mission-note">🎯 <b>수업 후 미션:</b> 이 프롬프트를 복사해서 ChatGPT나 Claude.ai 같은 AI 챗봇에 직접 붙여넣어 보세요. 실제로 어떤 화면이 만들어지는지 확인하고, 우리 팀이 상상한 것과 얼마나 비슷한지 비교해보세요.</div>
   </div>
 
   <div class="sec">
