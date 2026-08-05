@@ -1,0 +1,9 @@
+{
+  "name": "venture-sprint-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Venture Sprint 학생용 실습 앱을 위한 Anthropic API 프록시 (Vercel Serverless Function)",
+  "engines": {
+    "node": ">=18"
+  }
+}

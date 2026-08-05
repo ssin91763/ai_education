@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venture Sprint v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1130; --card:#171F4A; --card-alt:#141A3E;
+    --ink:#F4F5FF; --ink-soft:#ABB2E0; --ink-faint:#6E76AC;
+    --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.18);
+    --c1:#FF6B6B; --c1-tint:rgba(255,107,107,.20);
+    --c2:#FF9F43; --c2-tint:rgba(255,159,67,.20);
+    --c3:#FFD93D; --c3-tint:rgba(255,217,61,.18);
+    --c4:#8BC34A; --c4-tint:rgba(139,195,74,.20);
+    --c5:#2EC4B6; --c5-tint:rgba(46,196,182,.20);
+    --c6:#8C7AFF; --c6-tint:rgba(140,122,255,.22);
+    --primary:#8C7AFF; --primary-hover:#7566E6;
+    --success:#3FE07A; --danger:#FF5C7A; --danger-tint:rgba(255,92,122,.16);
+    --warn:#FFB020; --warn-tint:rgba(255,176,32,.14);
+    --shadow:0 4px 14px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:'Noto Sans KR',sans-serif; min-height:100vh;}
+  @media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms!important; transition-duration:.01ms!important;} }
+  ::selection{background:var(--c6-tint); color:#fff;}
+
+  .confetti-piece{position:fixed; width:9px; height:9px; border-radius:2px; pointer-events:none; z-index:999; animation:confettiFall ease-out forwards; top:0; left:0;}
+  @keyframes confettiFall{0%{transform:translate(0,0) rotate(0deg); opacity:1;} 100%{transform:translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity:0;}}
+
+  header.top{position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between; padding:14px 28px; background:rgba(11,17,48,.85); backdrop-filter:blur(10px); border-bottom:1px solid var(--border);}
+  .brandmark{display:flex; align-items:center; gap:10px;}
+  .logo-dots{display:flex; gap:3px;}
+  .logo-dots span{width:8px; height:8px; border-radius:50%; display:inline-block;}
+  .logo-dots span:nth-child(1){background:var(--c1);} .logo-dots span:nth-child(2){background:var(--c2);}
+  .logo-dots span:nth-child(3){background:var(--c3);} .logo-dots span:nth-child(4){background:var(--c4);}
+  .logo-dots span:nth-child(5){background:var(--c5);} .logo-dots span:nth-child(6){background:var(--c6);}
+  .brand-text h1{font-family:'Jua',sans-serif; font-weight:400; font-size:17px; margin:0; color:var(--ink);}
+  .brand-text p{margin:0; font-size:10.5px; color:var(--ink-faint); letter-spacing:.04em; font-weight:500;}
+  .header-right{display:flex; align-items:center; gap:8px; position:relative;}
+  .level-pill, .xp-pill{font-family:'Jua',sans-serif; font-size:12px; border-radius:100px; padding:6px 12px; display:none; white-space:nowrap;}
+  .level-pill{background:var(--c6-tint); color:#C9BFFF;}
+  .xp-pill{background:var(--c3-tint); color:#FFE27A;}
+  .xp-toast{position:fixed; top:64px; right:26px; background:var(--c3); color:#241C00; font-family:'Jua',sans-serif; font-size:12px; padding:5px 12px; border-radius:100px; z-index:200; animation:xpFloat 1.3s ease forwards; pointer-events:none; box-shadow:var(--shadow);}
+  @keyframes xpFloat{0%{opacity:0; transform:translateY(6px) scale(.9);} 15%{opacity:1; transform:translateY(0) scale(1.05);} 25%{transform:scale(1);} 80%{opacity:1;} 100%{opacity:0; transform:translateY(-22px);}}
+  .reset-btn{background:transparent; border:1.5px solid var(--border-strong); color:var(--ink-soft); font-family:'Noto Sans KR',sans-serif; font-weight:600; font-size:12.5px; padding:7px 15px; border-radius:100px; cursor:pointer; transition:all .15s ease;}
+  .reset-btn:hover{border-color:var(--danger); color:var(--danger);}
+  button:focus-visible, input:focus-visible, textarea:focus-visible{outline:3px solid var(--c6-tint); outline-offset:1px; border-color:var(--primary)!important;}
+
+  .gate{max-width:680px; margin:0 auto; padding:8vh 24px 60px; text-align:center; position:relative; animation:fadeUp .5s ease both;}
+  .gate::before{content:''; position:absolute; top:-8vh; left:50%; transform:translateX(-50%); width:900px; height:520px; z-index:-1;
+    background:radial-gradient(circle at 15% 25%, rgba(255,107,107,.22), transparent 40%),
+               radial-gradient(circle at 85% 20%, rgba(140,122,255,.24), transparent 40%),
+               radial-gradient(circle at 50% 75%, rgba(46,196,182,.20), transparent 40%),
+               radial-gradient(circle at 80% 80%, rgba(255,217,61,.20), transparent 40%);}
+  .eyebrow{font-family:'Jua',sans-serif; font-size:13px; color:#C9BFFF; margin-bottom:16px; display:inline-flex; align-items:center; gap:6px; background:var(--c6-tint); padding:7px 16px; border-radius:100px;}
+  .gate h2{font-family:'Jua',sans-serif; font-weight:400; font-size:clamp(26px,5vw,40px); margin:0 0 16px; line-height:1.35; color:var(--ink);}
+  .gate h2 .accent-word{color:var(--c3);}
+  .gate p.sub{color:var(--ink-soft); font-size:15px; margin:0 0 30px; line-height:1.7; max-width:480px; margin-left:auto; margin-right:auto;}
+
+  .journey-preview{display:flex; gap:8px; margin-bottom:32px; flex-wrap:wrap; justify-content:center;}
+  .jp-item{width:98px; padding:14px 8px; border-radius:16px; background:var(--card); box-shadow:var(--shadow);}
+  .jp-item:nth-child(1){border-top:4px solid var(--c1);} .jp-item:nth-child(2){border-top:4px solid var(--c2);}
+  .jp-item:nth-child(3){border-top:4px solid var(--c3);} .jp-item:nth-child(4){border-top:4px solid var(--c4);}
+  .jp-item:nth-child(5){border-top:4px solid var(--c5);} .jp-item:nth-child(6){border-top:4px solid var(--c6);}
+  .jp-emoji{font-size:20px; margin-bottom:5px;}
+  .jp-label{font-size:11px; font-weight:700; color:var(--ink);}
+
+  .gate input{width:100%; max-width:400px; padding:14px 18px; font-size:15px; font-family:'Noto Sans KR',sans-serif; border:2px solid var(--border-strong); border-radius:14px; background:var(--card); margin:0 auto 14px; color:var(--ink); display:block; text-align:center; font-weight:600;}
+  .gate input::placeholder{color:var(--ink-faint); font-weight:400;}
+  .primary-btn{background:var(--primary); color:#fff; border:none; font-family:'Jua',sans-serif; font-size:15px; padding:14px 30px; border-radius:100px; cursor:pointer; transition:transform .15s cubic-bezier(.34,1.56,.64,1), background .15s ease; box-shadow:0 4px 0 var(--primary-hover), 0 10px 26px rgba(140,122,255,.3);}
+  .primary-btn:hover{transform:translateY(-2px) scale(1.02);}
+  .primary-btn:active{transform:translateY(1px); box-shadow:0 2px 0 var(--primary-hover);}
+  .primary-btn:disabled{opacity:.4; cursor:not-allowed; transform:none; box-shadow:none;}
+  .secondary-btn{background:transparent; color:var(--ink); border:2px solid var(--border-strong); font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:13.5px; padding:10px 19px; border-radius:100px; cursor:pointer; transition:border-color .15s ease;}
+  .secondary-btn:hover{border-color:var(--primary); color:#C9BFFF;}
+  .secondary-btn:disabled{opacity:.4; cursor:not-allowed;}
+
+  .notebook-shell{display:none; max-width:800px; margin:0 auto; padding:30px 20px 130px;}
+  .notebook-shell.active{display:block;}
+  .team-banner{text-align:center; margin-bottom:24px; font-size:13px; color:var(--ink-soft); font-weight:600;}
+  .team-banner b{font-family:'Jua',sans-serif; color:#C9BFFF; font-size:16px; font-weight:400;}
+
+  .rail{position:sticky; top:62px; z-index:50; display:flex; justify-content:center; gap:3px; padding:12px 6px; margin-bottom:14px; background:rgba(11,17,48,.9); backdrop-filter:blur(10px); border-radius:16px;}
+  .rail-item{display:flex; flex-direction:column; align-items:center; gap:5px; width:68px;}
+  .r-dot-row{display:flex; align-items:center; width:100%;}
+  .r-dot-row .rline{flex:1; height:2px; background:var(--border-strong); border-radius:2px;}
+  .rail-item:first-child .r-dot-row .rline:first-child{visibility:hidden;}
+  .rail-item:last-child .r-dot-row .rline:last-child{visibility:hidden;}
+  .r-dot{width:24px; height:24px; min-width:24px; border-radius:50%; border:2px solid var(--border-strong); background:var(--card); display:flex; align-items:center; justify-content:center; font-size:12px; transition:all .3s cubic-bezier(.34,1.56,.64,1); flex-shrink:0;}
+  .rail-item.active .r-dot{transform:scale(1.25); box-shadow:0 3px 14px rgba(140,122,255,.4);}
+  .rail-item.done .r-dot{color:#fff;}
+  #rail-1.active .r-dot, #rail-1.done .r-dot{border-color:var(--c1); background:var(--c1);}
+  #rail-2.active .r-dot, #rail-2.done .r-dot{border-color:var(--c2); background:var(--c2);}
+  #rail-3.active .r-dot, #rail-3.done .r-dot{border-color:var(--c3); background:var(--c3);}
+  #rail-4.active .r-dot, #rail-4.done .r-dot{border-color:var(--c4); background:var(--c4);}
+  #rail-5.active .r-dot, #rail-5.done .r-dot{border-color:var(--c5); background:var(--c5);}
+  #rail-6.active .r-dot, #rail-6.done .r-dot{border-color:var(--c6); background:var(--c6);}
+  #rail-1.done .r-dot-row .rline{background:var(--c1);} #rail-2.done .r-dot-row .rline{background:var(--c2);}
+  #rail-3.done .r-dot-row .rline{background:var(--c3);} #rail-4.done .r-dot-row .rline{background:var(--c4);}
+  #rail-5.done .r-dot-row .rline{background:var(--c5);}
+  .r-label{font-size:9px; color:var(--ink-faint); font-weight:600; text-align:center; line-height:1.25;}
+  .rail-item.active .r-label, .rail-item.done .r-label{color:var(--ink); font-weight:700;}
+  @media (max-width:760px){ .rail{overflow-x:auto; justify-content:flex-start;} .rail-item{width:58px;} }
+
+  .pages{display:flex; flex-direction:column; gap:20px;}
+  .page{background:var(--card); border-radius:20px; box-shadow:var(--shadow); opacity:0; transform:translateY(16px) scale(.99); pointer-events:none; height:0; overflow:hidden; margin:0; padding:0; border-top:6px solid transparent; transition:opacity .45s ease, transform .45s ease;}
+  .page.unlocked{opacity:1; transform:translateY(0) scale(1); pointer-events:auto; height:auto; overflow:visible; padding:28px 26px 30px;}
+  #page-1.unlocked{border-top-color:var(--c1);} #page-2.unlocked{border-top-color:var(--c2);}
+  #page-3.unlocked{border-top-color:var(--c3);} #page-4.unlocked{border-top-color:var(--c4);}
+  #page-5.unlocked{border-top-color:var(--c5);} #page-6.unlocked{border-top-color:var(--c6);}
+  .page-head{margin-bottom:18px; position:relative;}
+  .ghost-num{position:absolute; top:-6px; right:0; font-family:'Jua',sans-serif; font-size:52px; line-height:1; opacity:.16; user-select:none; pointer-events:none;}
+  #page-1 .ghost-num{color:var(--c1);} #page-2 .ghost-num{color:var(--c2);} #page-3 .ghost-num{color:var(--c3);}
+  #page-4 .ghost-num{color:var(--c4);} #page-5 .ghost-num{color:var(--c5);} #page-6 .ghost-num{color:var(--c6);}
+  .page-num{font-family:'Jua',sans-serif; font-size:12.5px; letter-spacing:.02em;}
+  #page-1 .page-num{color:var(--c1);} #page-2 .page-num{color:var(--c2);} #page-3 .page-num{color:#FFD93D;}
+  #page-4 .page-num{color:var(--c4);} #page-5 .page-num{color:var(--c5);} #page-6 .page-num{color:#B3A4FF;}
+  .page-head h2{font-family:'Jua',sans-serif; font-weight:400; font-size:22px; margin:7px 0 12px; line-height:1.4; color:var(--ink);}
+  .guide{font-size:13px; color:var(--ink-soft); line-height:1.6; display:flex; gap:8px; align-items:baseline; margin:0; background:var(--card-alt); border-radius:10px; padding:10px 14px;}
+  .guide .gtag{font-family:'Jua',sans-serif; font-size:11px; color:var(--ink-faint); white-space:nowrap;}
+  .lead{color:var(--ink-soft); font-size:14px; line-height:1.65; margin:0 0 18px;}
+
+  .field-label{font-family:'Jua',sans-serif; font-size:13px; color:var(--ink); margin:20px 0 9px; display:block;}
+  .field-label:first-of-type{margin-top:20px;}
+  .example-box{margin:7px 0 0; font-size:12px; color:var(--ink-faint); font-style:italic; line-height:1.55;}
+  .example-box b{color:#B3A4FF; font-style:normal; font-weight:700; font-size:11px; margin-right:5px;}
+  textarea, .sentence input, .single-input{font-family:'Noto Sans KR',sans-serif; border:2px solid var(--border-strong); border-radius:14px; background:var(--card-alt); color:var(--ink);}
+  textarea{width:100%; min-height:76px; padding:13px 15px; font-size:13.5px; line-height:1.6; resize:vertical;}
+  textarea::placeholder, .single-input::placeholder{color:var(--ink-faint);}
+  textarea:focus, .single-input:focus{border-color:var(--primary);}
+  .single-input{width:100%; padding:13px 15px; font-size:14.5px;}
+
+  .obs-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  .obs-card{border-radius:16px; padding:14px; background:var(--c1-tint);}
+  .obs-card:nth-child(2){background:var(--c2-tint);} .obs-card:nth-child(3){background:var(--c5-tint);}
+  .obs-card .num{font-family:'Jua',sans-serif; font-size:11px; color:var(--ink-soft); display:block; margin-bottom:8px;}
+  .obs-card textarea{min-height:92px; background:rgba(255,255,255,.06); border:2px solid transparent; font-size:13px; color:var(--ink);}
+  .obs-card textarea:focus{border-color:rgba(255,255,255,.3);}
+  .obs-card .example-box{color:rgba(244,245,255,.55);}
+  @media (max-width:760px){ .obs-grid{grid-template-columns:1fr;} }
+
+  .obs-select-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .obs-chip{flex:1; min-width:150px; text-align:left; background:var(--card-alt); border:2px solid var(--border-strong); border-radius:14px; padding:12px 14px; cursor:pointer; font-family:'Noto Sans KR',sans-serif; font-size:12.5px; color:var(--ink-soft); line-height:1.5; transition:all .15s ease; position:relative;}
+  .obs-chip .chip-tag{display:block; font-family:'Jua',sans-serif; font-size:10.5px; color:var(--ink-faint); margin-bottom:4px;}
+  .obs-chip.selected{border-color:var(--primary); background:var(--c6-tint); color:var(--ink);}
+  .obs-chip.selected .chip-tag{color:#C9BFFF;}
+  .ai-pick-badge{position:absolute; top:-9px; right:10px; background:var(--c3); color:#241C00; font-family:'Jua',sans-serif; font-size:9.5px; padding:2px 8px; border-radius:100px;}
+
+  .sentence{background:var(--c2-tint); border-radius:16px; padding:22px; font-size:16.5px; line-height:2.5; color:var(--ink); font-weight:600;}
+  .sentence input{font-family:'Noto Sans KR',sans-serif; font-size:13.5px; font-weight:700; color:#FFD08A; padding:5px 4px; border:none; border-bottom:2.5px solid #FFD08A; border-radius:0; background:transparent; min-width:120px; width:auto; text-align:center;}
+  .sentence input::placeholder{color:rgba(244,245,255,.4); font-weight:400;}
+
+  .idea-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:640px){ .idea-grid{grid-template-columns:1fr;} }
+  .idea-card{background:var(--card-alt); border:2px solid var(--border-strong); border-radius:16px; padding:15px; cursor:pointer; transition:all .15s ease;}
+  .idea-card.selected{border-color:var(--primary); background:var(--c6-tint);}
+  .idea-card .idea-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .idea-card .idea-head span{font-family:'Jua',sans-serif; font-size:12px; color:var(--ink-soft);}
+  .idea-radio{width:16px; height:16px; border-radius:50%; border:2px solid var(--border-strong);}
+  .idea-card.selected .idea-radio{border-color:var(--primary); background:var(--primary);}
+
+  .step-btn{background:var(--ink); color:#10163A; border:none; font-family:'Jua',sans-serif; font-size:14px; padding:12px 22px; border-radius:100px; cursor:pointer; transition:transform .15s cubic-bezier(.34,1.56,.64,1), background .15s ease, color .15s ease;}
+  .step-btn:hover{background:var(--primary); color:#fff; transform:translateY(-1px) scale(1.02);}
+  .step-btn:disabled{opacity:.35; cursor:not-allowed; transform:none;}
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:16px;}
+  .field-error{display:none; color:#FFD3DC; font-size:12.5px; font-weight:600; margin-top:10px; background:var(--danger-tint); padding:9px 14px; border-radius:12px;}
+
+  .result{margin-top:20px;}
+  .loading{display:flex; align-items:center; gap:10px; color:var(--ink-soft); font-size:13px; font-weight:600; padding:8px 0;}
+  .spinner{width:15px; height:15px; border:2.5px solid var(--border-strong); border-top-color:var(--primary); border-radius:50%; animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+
+  .error-box{background:var(--danger-tint); border:1.5px solid rgba(255,92,122,.35); color:#FFD3DC; border-radius:14px; padding:12px 16px; font-size:13px; display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .error-box button{background:none; border:1.5px solid var(--danger); color:#FFD3DC; border-radius:100px; padding:6px 13px; font-size:12px; cursor:pointer; white-space:nowrap;}
+
+  .ai-card{background:var(--c6-tint); border-radius:16px; padding:16px 18px; font-size:13.5px; line-height:1.7; color:var(--ink);}
+  .ai-card .who{font-family:'Jua',sans-serif; font-size:11px; color:#C9BFFF; display:block; margin-bottom:7px;}
+
+  .insight-card{margin-top:12px; background:var(--c3-tint); border-radius:14px; padding:14px 16px; display:flex; gap:10px; align-items:flex-start;}
+  .insight-card .ic-emoji{font-size:18px;}
+  .insight-card .ic-body{font-size:13px; line-height:1.6; color:var(--ink);}
+  .insight-card .ic-tag{font-family:'Jua',sans-serif; font-size:11px; color:#FFE27A; display:block; margin-bottom:3px;}
+
+  .reflect-block{margin-top:13px; background:var(--card-alt); border-radius:14px; padding:16px 18px;}
+  .reflect-block + .reflect-block{margin-top:11px;}
+  .reflect-q{font-family:'Jua',sans-serif; font-size:13.5px; color:var(--ink); margin:0 0 10px; line-height:1.5;}
+
+  .canvas-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px;}
+  .canvas-box{border-radius:14px; padding:14px 16px; min-height:78px;}
+  .canvas-box:nth-child(1){background:var(--c1-tint);} .canvas-box:nth-child(1) .lbl{color:#FFB0B0;}
+  .canvas-box:nth-child(2){background:var(--c2-tint);} .canvas-box:nth-child(2) .lbl{color:#FFCA9A;}
+  .canvas-box:nth-child(3){background:var(--c5-tint);} .canvas-box:nth-child(3) .lbl{color:#8FE9DF;}
+  .canvas-box:nth-child(4){background:var(--c6-tint);} .canvas-box:nth-child(4) .lbl{color:#C9BFFF;}
+  .canvas-box.wide{background:var(--c3-tint); grid-column:span 2;}
+  .canvas-box.wide .lbl{color:#FFE27A;}
+  .canvas-box .lbl{font-family:'Jua',sans-serif; font-size:11px; display:block; margin-bottom:6px;}
+  .canvas-box .val{font-size:13.5px; line-height:1.55; color:var(--ink); font-weight:600;}
+  @media (max-width:560px){ .canvas-grid{grid-template-columns:1fr;} .canvas-box.wide{grid-column:span 1;} }
+
+  .risk-box{margin-top:12px; background:var(--warn-tint); border-radius:14px; padding:14px 16px;}
+  .risk-box .lbl{font-family:'Jua',sans-serif; font-size:11.5px; color:#FFC15E; display:block; margin-bottom:6px;}
+  .risk-box .val{font-size:13.5px; line-height:1.6; color:var(--ink-soft);}
+
+  .mentor-check{display:flex; align-items:flex-start; gap:10px; margin-top:16px; background:var(--card-alt); border:2px dashed var(--border-strong); border-radius:14px; padding:13px 15px;}
+  .mentor-check input{margin-top:2px; width:17px; height:17px; accent-color:var(--primary); cursor:pointer;}
+  .mentor-check label{font-size:12.5px; color:var(--ink-soft); line-height:1.55; cursor:pointer; font-weight:600;}
+
+  .browser-frame{border:2px solid var(--border); border-radius:16px; overflow:hidden; background:var(--card-alt); box-shadow:var(--shadow);}
+  .browser-chrome{background:var(--card); padding:9px 12px; display:flex; align-items:center; gap:6px; border-bottom:1.5px solid var(--border);}
+  .browser-chrome span{width:9px; height:9px; border-radius:50%; display:inline-block;}
+  .browser-chrome span:nth-child(1){background:var(--c1);} .browser-chrome span:nth-child(2){background:var(--c3);} .browser-chrome span:nth-child(3){background:var(--c5);}
+  .browser-chrome .url{margin-left:8px; background:rgba(255,255,255,.07); border-radius:6px; padding:3px 10px; font-size:11px; color:var(--ink-soft); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .browser-frame iframe{width:100%; height:420px; border:none; display:block; background:#fff;}
+  .proto-cheer{margin-top:12px; font-family:'Jua',sans-serif; font-size:13px; color:var(--c5); text-align:center;}
+
+  .customer-bubble{background:var(--c6-tint); border-radius:18px 18px 18px 4px; padding:16px 18px; max-width:540px;}
+  .customer-bubble .who{font-family:'Jua',sans-serif; font-size:11px; color:#C9BFFF; display:block; margin-bottom:6px;}
+  .customer-bubble p{font-size:15px; line-height:1.6; margin:0; color:var(--ink); font-weight:600;}
+
+  .pitch-card{background:linear-gradient(135deg, var(--c6), #B26CE0 45%, var(--c1) 100%); color:#fff; border-radius:22px; padding:30px 28px; position:relative; box-shadow:0 20px 50px rgba(140,122,255,.3);}
+  .pitch-card::before{content:'🎉 PITCH TIME'; font-family:'Jua',sans-serif; position:absolute; top:18px; right:22px; font-size:11px; letter-spacing:.02em; color:rgba(255,255,255,.85);}
+  .pitch-card p{font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:16.5px; line-height:1.8; margin:0; white-space:pre-wrap; padding-right:6px;}
+
+  .finale{margin-top:6px; text-align:center; padding:34px 20px; border-radius:18px; background:var(--card-alt);}
+  .finale h3{font-family:'Jua',sans-serif; font-size:22px; margin:0 0 8px; color:var(--ink);}
+  .finale p{color:var(--ink-soft); font-size:13.5px; margin:0 0 18px;}
+
+  @media (max-width:760px){
+    header.top{padding:12px 16px;}
+    .page.unlocked{padding:22px 18px 24px;}
+    .ghost-num{font-size:40px;}
+    .gate{padding-top:4vh;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brandmark">
+    <div class="logo-dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="brand-text">
+      <h1>Venture Sprint</h1>
+      <p>Founder Toolkit · v3</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="level-pill" id="levelPill">🚀 Lv.1</span>
+    <span class="xp-pill" id="xpPill">0 XP</span>
+    <button class="reset-btn" onclick="handleReset()">처음부터 다시</button>
+  </div>
+</header>
+
+<section class="gate" id="gate">
+  <div class="eyebrow">✨ Founder Sprint · 6 Stages</div>
+  <h2>막연한 아이디어를<br><span class="accent-word">진짜 작동하는 앱</span>으로!</h2>
+  <p class="sub">이제는 화면까지 설계해요. 문제를 찾고, 검증하고, 앱의 화면을 그려본 뒤, 그중 하나를 실제로 작동하게 만들어봅니다.</p>
+
+  <div class="journey-preview">
+    <div class="jp-item"><div class="jp-emoji">🔍</div><div class="jp-label">리서치</div></div>
+    <div class="jp-item"><div class="jp-emoji">🎯</div><div class="jp-label">문제 정의</div></div>
+    <div class="jp-item"><div class="jp-emoji">💡</div><div class="jp-label">솔루션</div></div>
+    <div class="jp-item"><div class="jp-emoji">🗺️</div><div class="jp-label">화면 설계</div></div>
+    <div class="jp-item"><div class="jp-emoji">🛠️</div><div class="jp-label">프로토타입</div></div>
+    <div class="jp-item"><div class="jp-emoji">🚀</div><div class="jp-label">피치</div></div>
+  </div>
+
+  <input type="text" id="teamNameInput" placeholder="팀 이름을 입력하세요">
+  <button class="primary-btn" onclick="startNotebook()">스프린트 시작! 🚀</button>
+</section>
+
+<div class="notebook-shell" id="shell">
+  <div class="team-banner">우리 팀 — <b id="teamBannerName"></b></div>
+
+  <nav class="rail" id="rail">
+    <div class="rail-item" id="rail-1"><div class="r-dot-row"><div class="rline"></div><div class="r-dot">🔍</div><div class="rline"></div></div><div class="r-label">리서치</div></div>
+    <div class="rail-item" id="rail-2"><div class="r-dot-row"><div class="rline"></div><div class="r-dot">🎯</div><div class="rline"></div></div><div class="r-label">문제정의</div></div>
+    <div class="rail-item" id="rail-3"><div class="r-dot-row"><div class="rline"></div><div class="r-dot">💡</div><div class="rline"></div></div><div class="r-label">솔루션</div></div>
+    <div class="rail-item" id="rail-4"><div class="r-dot-row"><div class="rline"></div><div class="r-dot">🗺️</div><div class="rline"></div></div><div class="r-label">화면설계</div></div>
+    <div class="rail-item" id="rail-5"><div class="r-dot-row"><div class="rline"></div><div class="r-dot">🛠️</div><div class="rline"></div></div><div class="r-label">프로토타입</div></div>
+    <div class="rail-item" id="rail-6"><div class="r-dot-row"><div class="rline"></div><div class="r-dot">🚀</div><div class="rline"></div></div><div class="r-label">피치</div></div>
+  </nav>
+  <div style="display:none;"><span id="rstatus-1"></span><span id="rstatus-2"></span><span id="rstatus-3"></span><span id="rstatus-4"></span><span id="rstatus-5"></span><span id="rstatus-6"></span></div>
+
+  <main class="pages">
+
+    <!-- STATION 1 -->
+    <section class="page" id="page-1">
+      <div class="page-head">
+        <span class="ghost-num">01</span>
+        <span class="page-num">🔍 STAGE 01 · DISCOVER</span>
+        <h2>최근 겪은 불편한 순간, 3가지만 적어보세요</h2>
+        <p class="guide"><span class="gtag">GUIDE</span>아직 해결책은 생각하지 마세요. 지금은 "무슨 일이 있었는지"만 관찰해요.</p>
+      </div>
+      <div class="obs-grid">
+        <div class="obs-card"><span class="num">관찰 01</span><textarea id="obs-1" placeholder="언제, 어디서, 누가, 무엇 때문에 불편했나요?"></textarea>
+          <div class="example-box"><b>📝 예시</b>쉬는 시간 10분 동안 유튜브 쇼츠를 보다가 수업 종이 쳐도 못 끄고 지각하는 친구들이 많아요</div></div>
+        <div class="obs-card"><span class="num">관찰 02</span><textarea id="obs-2" placeholder="두 번째 상황을 적어보세요"></textarea>
+          <div class="example-box"><b>📝 예시</b>자기 전에 넷플릭스 한 편만 본다고 했다가 새벽까지 정주행하고 다음 날 수업에 집중을 못해요</div></div>
+        <div class="obs-card"><span class="num">관찰 03</span><textarea id="obs-3" placeholder="세 번째 상황을 적어보세요"></textarea>
+          <div class="example-box"><b>📝 예시</b>쉬는 시간에 다 같이 놀기보다 각자 폰으로 숏폼만 보느라 친구들끼리 대화가 줄었어요</div></div>
+      </div>
+      <div class="field-error" id="hint-1">세 칸 모두 채워야 다음으로 넘어갈 수 있어요</div>
+      <div class="btn-row"><button class="step-btn" id="btn-1" onclick="finishStation1()">리서치 완료! → 문제 정의로</button></div>
+    </section>
+
+    <!-- STATION 2 -->
+    <section class="page" id="page-2">
+      <div class="page-head">
+        <span class="ghost-num">02</span>
+        <span class="page-num">🎯 STAGE 02 · DEFINE</span>
+        <h2>가장 파고들고 싶은 문제 하나를 정의해요</h2>
+        <p class="guide"><span class="gtag">GUIDE</span>문장을 채우면서 "누구의 문제인지" 스스로 명확히 해보세요.</p>
+      </div>
+      <span class="field-label">1️⃣ 세 관찰 중 가장 중요한 것을 골라주세요</span>
+      <div class="obs-select-row" id="obsSelectRow"></div>
+      <span class="field-label">2️⃣ 아래 문장을 채워 문제를 정의해보세요</span>
+      <div class="sentence">
+        우리는 <input type="text" id="hmw-who" placeholder="누가" size="6"> 가
+        <input type="text" id="hmw-what" placeholder="무엇 때문에" size="10"> 때문에
+        <input type="text" id="hmw-pain" placeholder="어떤 어려움" size="12"> 을(를) 겪는 문제를 해결하고 싶다.
+      </div>
+      <div class="example-box"><b>📝 예시</b>우리는 [쉬는 시간과 자기 전에 영상을 보는 중·고등학생]이 [영상 시청을 스스로 멈추기 어려워서] [시간 관리 실패와 수업 지각]을 겪는 문제를 해결하고 싶다.</div>
+      <div class="field-error" id="err-2"></div>
+      <div class="btn-row"><button class="step-btn" id="btn-2" onclick="submitStep2()">AI에게 검증받기</button></div>
+      <div class="result" id="result-2"></div>
+      <div id="reflectArea" style="display:none;">
+        <div class="reflect-block"><p class="reflect-q" id="rq1"></p><textarea id="ra1" placeholder="이 질문에 대한 우리 팀의 생각을 적어보세요"></textarea></div>
+        <div class="reflect-block"><p class="reflect-q" id="rq2"></p><textarea id="ra2" placeholder="이 질문에 대한 우리 팀의 생각을 적어보세요"></textarea></div>
+        <div class="field-error" id="err-reflect"></div>
+        <div class="btn-row"><button class="step-btn" onclick="finishStation2()">생각 정리 완료! → 솔루션 설계로</button></div>
+      </div>
+    </section>
+
+    <!-- STATION 3 -->
+    <section class="page" id="page-3">
+      <div class="page-head">
+        <span class="ghost-num">03</span>
+        <span class="page-num">💡 STAGE 03 · IDEATE</span>
+        <h2>해결 아이디어를 2개 떠올리고, 하나를 골라요</h2>
+        <p class="guide"><span class="gtag">GUIDE</span>완벽하지 않아도 괜찮아요. 방향이 다른 아이디어 2개면 충분해요.</p>
+      </div>
+      <div class="idea-grid">
+        <div><textarea id="idea-a" placeholder="아이디어 A — 어떻게 이 문제를 해결할까요?"></textarea>
+          <div class="example-box"><b>📝 예시</b>쉬는 시간마다 타이머를 보여주고, 끝나면 친구와 함께하는 오프스크린 미니게임으로 전환되는 앱</div></div>
+        <div><textarea id="idea-b" placeholder="아이디어 B — 다른 방식으로도 생각해보세요"></textarea>
+          <div class="example-box"><b>📝 예시</b>영상 시청 전 "진짜 지금 볼 시간 있어?"라고 묻고 이번 주 목표 시간을 보여주는 브라우저 확장 프로그램</div></div>
+      </div>
+      <div class="field-error" id="err-3"></div>
+      <div class="btn-row"><button class="secondary-btn" id="btn-lockideas" onclick="lockIdeas()">두 아이디어 확정하고 고르기</button></div>
+      <div id="ideaSelectWrap" style="display:none;">
+        <span class="field-label">둘 중 더 발전시키고 싶은 아이디어를 선택하세요</span>
+        <div class="idea-grid" id="ideaSelectRow"></div>
+        <div class="btn-row"><button class="step-btn" id="btn-3" onclick="submitStep3()" disabled>선택한 아이디어로 비즈니스 모델 설계</button></div>
+      </div>
+      <div class="result" id="result-3"></div>
+    </section>
+
+    <!-- STATION 4 : MAP (NEW) -->
+    <section class="page" id="page-4">
+      <div class="page-head">
+        <span class="ghost-num">04</span>
+        <span class="page-num">🗺️ STAGE 04 · MAP</span>
+        <h2>이 서비스에 필요한 화면 3개를 그려봐요</h2>
+        <p class="guide"><span class="gtag">GUIDE</span>앱이 실제로 어떻게 생겼을지, 화면 단위로 쪼개서 생각해봐요.</p>
+      </div>
+      <div class="obs-grid">
+        <div class="obs-card"><span class="num">화면 01</span><textarea id="screen-1" placeholder="화면 이름 — 이 화면에서 무엇을 하나요?"></textarea>
+          <div class="example-box"><b>📝 예시</b>홈 — 오늘 목표와 연속 기록(스트릭)을 보여줌</div></div>
+        <div class="obs-card"><span class="num">화면 02</span><textarea id="screen-2" placeholder="화면 이름 — 이 화면에서 무엇을 하나요?"></textarea>
+          <div class="example-box"><b>📝 예시</b>세션 진행 — 실시간 타이머와 격려 메시지</div></div>
+        <div class="obs-card"><span class="num">화면 03</span><textarea id="screen-3" placeholder="화면 이름 — 이 화면에서 무엇을 하나요?"></textarea>
+          <div class="example-box"><b>📝 예시</b>완료 — 포인트·뱃지 같은 보상을 지급</div></div>
+      </div>
+      <span class="field-label">이 서비스에 넣을 재미 요소(게임화)는 무엇인가요?</span>
+      <input type="text" class="single-input" id="gamifyInput" placeholder="예: 스트릭 + 포인트 + 캐릭터 성장">
+      <div class="example-box"><b>📝 예시</b>연속 일수 스트릭, 포인트 적립, 나무 캐릭터가 자라는 성장 시스템</div>
+      <div class="field-error" id="err-4"></div>
+      <div class="btn-row"><button class="step-btn" id="btn-4" onclick="submitStep4Map()">AI에게 화면 설계 검증받기</button></div>
+      <div class="result" id="result-4"></div>
+      <div id="flagshipWrap" style="display:none;">
+        <span class="field-label">어떤 화면을 실제 프로토타입으로 만들까요?</span>
+        <div class="obs-select-row" id="flagshipSelectRow"></div>
+        <div class="btn-row"><button class="step-btn" id="btn-nextto5" onclick="goToStation5()" disabled>다음으로 → 프로토타입</button></div>
+      </div>
+    </section>
+
+    <!-- STATION 5 : BUILD -->
+    <section class="page" id="page-5">
+      <div class="page-head">
+        <span class="ghost-num">05</span>
+        <span class="page-num">🛠️ STAGE 05 · BUILD</span>
+        <h2>선택한 화면을 실제로 작동하게 만들어요</h2>
+        <p class="guide"><span class="gtag">GUIDE</span>이 화면에서 사용자가 가장 먼저 누를 버튼이나 동작을 정해봐요.</p>
+      </div>
+      <input type="text" class="single-input" id="priorityFeature" placeholder="예: 디톡스 시작하기 버튼을 누르면 타이머가 시작됨" style="margin-top:16px;">
+      <div class="example-box"><b>📝 예시</b>"디톡스 시작하기" 버튼을 누르면 카운트다운 타이머가 화면에 뜨고 실시간으로 줄어듦</div>
+      <div class="btn-row"><button class="step-btn" id="btn-5" onclick="submitStep5()">이 화면 프로토타입으로 만들기</button></div>
+      <div class="result" id="result-5"></div>
+    </section>
+
+    <!-- STATION 6 : TEST & PITCH -->
+    <section class="page" id="page-6">
+      <div class="page-head">
+        <span class="ghost-num">06</span>
+        <span class="page-num">🚀 STAGE 06 · TEST &amp; PITCH</span>
+        <h2>예상 질문에 답하고, 피치로 마무리해요</h2>
+        <p class="guide"><span class="gtag">GUIDE</span>날카로운 질문에 답해볼수록 피치가 단단해져요.</p>
+      </div>
+      <div class="btn-row" style="margin-top:16px;"><button class="step-btn" id="btn-6a" onclick="submitStep6a()">가상 고객 질문 받기</button></div>
+      <div class="result" id="result-6a"></div>
+      <div id="objectionAnswerWrap" style="display:none;">
+        <span class="field-label">이 질문에 우리 팀은 어떻게 답할까요?</span>
+        <textarea id="objectionAnswer" placeholder="구체적으로 답해볼수록 좋아요"></textarea>
+        <div class="example-box"><b>📝 예시</b>미니게임은 최대 5분으로 제한하고, 친구와 함께하는 오프스크린 미션도 섞어서 화면 시간을 늘리지 않게 설계했어요</div>
+        <div class="btn-row"><button class="step-btn" id="btn-6b" onclick="submitStep6b()">답변 완료! → 피치 스크립트 만들기</button></div>
+      </div>
+      <div class="result" id="result-6b"></div>
+      <div class="finale" id="finale" style="display:none;">
+        <h3>🎉 스프린트 완료!</h3>
+        <p>화면을 그대로 넘기며 발표해보세요. 다음 팀 차례라면 아래 버튼으로 새로 시작하면 됩니다.</p>
+        <button class="primary-btn" onclick="handleReset()">다음 팀을 위해 새로 시작</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// 이 앱은 Anthropic API를 직접 부르지 않고, 우리가 배포한 프록시 서버를 통해서만 호출합니다.
+// (API 키를 학생 브라우저에 노출시키지 않기 위함 — api/claude.js 참고)
+// CLASS_TOKEN 값은 Vercel 프로젝트의 환경 변수 CLASS_TOKEN과 반드시 "똑같은 값"이어야 합니다.
+// 배포 가이드대로 Vercel에 CLASS_TOKEN 환경 변수를 이 값 그대로 등록하면 별도 수정 없이 바로 됩니다.
+// (원하면 자유롭게 바꿔도 되지만, 그러면 Vercel 쪽 값도 반드시 똑같이 바꿔야 합니다.)
+const PROXY_URL = "/api/claude";
+const CLASS_TOKEN = "venture-sprint-class";
+
+const SYSTEM_PROMPT = "당신은 스타트업 액셀러레이터의 시니어 멘토이며, 중·고등학생 창업 스프린트를 이끌고 있습니다. 명확하고 친근한 말을 사용하고, 무조건 칭찬하지 말고 비판적 사고를 자극하는 질문을 함께 던지세요. 답변은 지시된 형식과 글자 수 제한을 반드시 지키고, 불필요한 서론·인사말·마크다운 코드펜스 없이 핵심만 답하세요.";
+const STAGE_COLORS = ['#FF6B6B','#FF9F43','#FFD93D','#8BC34A','#2EC4B6','#8C7AFF'];
+const LOADING_MESSAGES = ['AI 멘토가 아이디어를 곱씹는 중... 🤔','인사이트를 채굴하는 중... ⛏️','비즈니스 두뇌 풀가동 중... 🧠','데이터를 반짝반짝 다듬는 중... ✨','미래를 스케치하는 중... 🎨'];
+
+let state = {
+  teamName:'', messages:[], xp:0,
+  observations:['','',''], selectedObs:null,
+  hmwSentence:'', reflectQ:['',''], reflectA:['',''],
+  ideaA:'', ideaB:'', selectedIdea:null,
+  canvasRisk:'', screens:['','',''], gamify:'', flagshipIndex:null,
+  priorityFeature:'', objectionQuestion:''
+};
+
+function el(id){ return document.getElementById(id); }
+function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str; return d.innerHTML; }
+function stripFence(text, lang){ const re=new RegExp('```(?:'+lang+')?\\s*([\\s\\S]*?)```','i'); const m=text.match(re); return m ? m[1].trim() : text.trim(); }
+
+function burstConfetti(target, count){
+  const rect = target.getBoundingClientRect();
+  const originX = rect.left + rect.width/2, originY = rect.top + rect.height/2;
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className='confetti-piece';
+    p.style.background = STAGE_COLORS[Math.floor(Math.random()*STAGE_COLORS.length)];
+    p.style.left = originX+'px'; p.style.top = originY+'px';
+    const dx=(Math.random()-0.5)*220, dy=100+Math.random()*200, rot=Math.random()*720-360;
+    p.style.setProperty('--dx', dx+'px'); p.style.setProperty('--dy', dy+'px'); p.style.setProperty('--rot', rot+'deg');
+    p.style.animationDuration = (0.9+Math.random()*0.6)+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 1600);
+  }
+}
+function fullConfetti(){
+  for(let i=0;i<70;i++){
+    const p = document.createElement('div');
+    p.className='confetti-piece';
+    p.style.background = STAGE_COLORS[Math.floor(Math.random()*STAGE_COLORS.length)];
+    p.style.left = (Math.random()*100)+'vw'; p.style.top='-20px';
+    const dx=(Math.random()-0.5)*200, dy=window.innerHeight+120, rot=Math.random()*720-360;
+    p.style.setProperty('--dx', dx+'px'); p.style.setProperty('--dy', dy+'px'); p.style.setProperty('--rot', rot+'deg');
+    p.style.animationDuration = (1.6+Math.random()*1.2)+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 3200);
+  }
+}
+function showXpToast(amount){
+  const toast = document.createElement('div');
+  toast.className='xp-toast'; toast.textContent = '+'+amount+' XP';
+  document.body.appendChild(toast);
+  setTimeout(()=> toast.remove(), 1300);
+}
+
+function startNotebook(){
+  const name = el('teamNameInput').value.trim();
+  if(!name){ el('teamNameInput').style.borderColor='#FF5C7A'; el('teamNameInput').focus(); return; }
+  state.teamName = name;
+  el('gate').style.display='none';
+  el('shell').classList.add('active');
+  el('teamBannerName').textContent = name;
+  el('levelPill').style.display='inline-block';
+  el('xpPill').style.display='inline-block';
+  unlockPage(1);
+}
+
+let resetArmed = false;
+function handleReset(){
+  const btn = document.querySelector('.reset-btn');
+  if(state.teamName && !resetArmed){
+    resetArmed = true;
+    btn.textContent = '정말요? 한 번 더 클릭';
+    btn.style.borderColor = '#FF5C7A'; btn.style.color = '#FF5C7A';
+    setTimeout(()=>{ resetArmed=false; btn.textContent='처음부터 다시'; btn.style.borderColor=''; btn.style.color=''; }, 3000);
+    return;
+  }
+  location.reload();
+}
+
+function unlockPage(n){
+  el('page-'+n).classList.add('unlocked');
+  el('rail-'+n).classList.add('active');
+  el('rstatus-'+n).textContent = 'IN PROGRESS';
+  setTimeout(()=> el('page-'+n).scrollIntoView({behavior:'smooth', block:'start'}), 150);
+}
+function markDone(n){
+  const rail = el('rail-'+n);
+  rail.classList.remove('active'); rail.classList.add('done');
+  el('rstatus-'+n).textContent = 'DONE';
+  burstConfetti(rail.querySelector('.r-dot'), 16);
+  state.xp += 20;
+  showXpToast(20);
+  updateProgress();
+}
+function updateProgress(){
+  const done = document.querySelectorAll('.rail-item.done').length;
+  el('levelPill').textContent = '🚀 Lv.' + (done+1);
+  el('xpPill').textContent = state.xp + ' XP';
+}
+
+async function callClaude(userContent){
+  state.messages.push({ role:'user', content:userContent });
+  const response = await fetch(PROXY_URL, {
+    method:"POST",
+    headers:{"Content-Type":"application/json", "x-class-token": CLASS_TOKEN},
+    body: JSON.stringify({ model:"claude-sonnet-5", max_tokens:1000, system:SYSTEM_PROMPT, messages:state.messages })
+  });
+  if(!response.ok){ state.messages.pop(); throw new Error('AI 요청에 실패했어요 (status ' + response.status + ')'); }
+  const data = await response.json();
+  const text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+  state.messages.push({ role:'assistant', content:text });
+  return text;
+}
+
+function showLoading(id){
+  const msg = LOADING_MESSAGES[Math.floor(Math.random()*LOADING_MESSAGES.length)];
+  el(id).innerHTML = `<div class="loading"><div class="spinner"></div>${msg}</div>`;
+}
+function showError(id, msg, retryFn){ el(id).innerHTML = `<div class="error-box"><span>${escapeHtml(msg)}</span><button onclick="(${retryFn})()">다시 시도</button></div>`; }
+function insightHtml(text){
+  if(!text) return '';
+  return `<div class="insight-card"><span class="ic-emoji">💡</span><div><span class="ic-tag">INSIGHT</span><div class="ic-body">${escapeHtml(text)}</div></div></div>`;
+}
+
+/* STATION 1 */
+function finishStation1(){
+  const o1 = el('obs-1').value.trim(), o2 = el('obs-2').value.trim(), o3 = el('obs-3').value.trim();
+  const hint = el('hint-1');
+  if(!o1 || !o2 || !o3){ hint.style.display='block'; return; }
+  hint.style.display='none';
+  state.observations = [o1,o2,o3];
+  markDone(1);
+  buildObsSelectRow();
+  unlockPage(2);
+}
+function buildObsSelectRow(){
+  const row = el('obsSelectRow'); row.innerHTML='';
+  state.observations.forEach((text, i)=>{
+    const btn = document.createElement('button');
+    btn.type='button'; btn.className='obs-chip'; btn.id='obschip-'+i;
+    btn.innerHTML = `<span class="chip-tag">관찰 ${i+1}</span>${escapeHtml(text.slice(0,80))}${text.length>80?'…':''}`;
+    btn.onclick = ()=> selectObs(i);
+    row.appendChild(btn);
+  });
+}
+function selectObs(i){
+  state.selectedObs = i;
+  [0,1,2].forEach(idx=> el('obschip-'+idx).classList.toggle('selected', idx===i));
+}
+
+/* STATION 2 */
+async function submitStep2(){
+  const errEl2 = el('err-2');
+  if(state.selectedObs===null){ errEl2.textContent='먼저 관찰 하나를 선택해주세요'; errEl2.style.display='block'; return; }
+  const who = el('hmw-who').value.trim(), what = el('hmw-what').value.trim(), pain = el('hmw-pain').value.trim();
+  if(!who || !what || !pain){ errEl2.textContent='문장의 빈칸을 모두 채워주세요'; errEl2.style.display='block'; return; }
+  errEl2.style.display='none';
+  state.hmwSentence = `우리는 ${who}가 ${what} 때문에 ${pain}을(를) 겪는 문제를 해결하고 싶다.`;
+  el('btn-2').disabled = true; showLoading('result-2');
+  const prompt = `우리 팀 이름은 "${state.teamName}"이야. 우리가 관찰한 상황은 "${state.observations[state.selectedObs]}"이고, 이걸 바탕으로 다음과 같이 문제를 정의했어: "${state.hmwSentence}"\n\n이 문제 정의를 비판적으로 짧게 평가해주고, 문제를 더 날카롭게 다듬기 위한 질문을 2개 만들어줘. 그리고 문제 정의 일반에 대해 이 팀이 기억할 만한 짧은 인사이트도 1개 알려줘. 반드시 아래 JSON 형식으로만 답해:\n{"assessment":"...", "question1":"...", "question2":"...", "insight":"..."}\n assessment는 100자 이내, 각 질문은 50자 이내, insight는 60자 이내로.`;
+  try{
+    const raw = await callClaude(prompt);
+    let data;
+    try{ data = JSON.parse(stripFence(raw,'json')); }
+    catch(e){ el('result-2').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(raw)}</div>`; el('btn-2').disabled=false; return; }
+    state.reflectQ = [data.question1||'', data.question2||''];
+    el('result-2').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(data.assessment||'')}</div>${insightHtml(data.insight)}`;
+    el('rq1').textContent = 'Q1. ' + state.reflectQ[0];
+    el('rq2').textContent = 'Q2. ' + state.reflectQ[1];
+    el('reflectArea').style.display = 'block';
+  }catch(e){
+    showError('result-2', e.message, 'submitStep2'); el('btn-2').disabled=false;
+  }
+}
+function finishStation2(){
+  const a1 = el('ra1').value.trim(), a2 = el('ra2').value.trim();
+  const errElR = el('err-reflect');
+  if(!a1 || !a2){ errElR.textContent='두 질문에 모두 답해주세요'; errElR.style.display='block'; return; }
+  errElR.style.display='none';
+  state.reflectA = [a1,a2];
+  markDone(2);
+  unlockPage(3);
+}
+
+/* STATION 3 */
+function lockIdeas(){
+  const a = el('idea-a').value.trim(), b = el('idea-b').value.trim();
+  const errEl3 = el('err-3');
+  if(!a || !b){ errEl3.textContent='두 아이디어를 모두 적어주세요'; errEl3.style.display='block'; return; }
+  errEl3.style.display='none';
+  state.ideaA = a; state.ideaB = b;
+  el('idea-a').disabled = true; el('idea-b').disabled = true; el('btn-lockideas').disabled = true;
+  const row = el('ideaSelectRow'); row.innerHTML='';
+  [a,b].forEach((text,i)=>{
+    const card = document.createElement('div');
+    card.className='idea-card'; card.id='ideacard-'+i;
+    card.innerHTML = `<div class="idea-head"><span>아이디어 ${i===0?'A':'B'}</span><div class="idea-radio"></div></div><div style="font-size:13px; line-height:1.6; color:var(--ink-soft);">${escapeHtml(text)}</div>`;
+    card.onclick = ()=> selectIdea(i);
+    row.appendChild(card);
+  });
+  el('ideaSelectWrap').style.display = 'block';
+}
+function selectIdea(i){
+  state.selectedIdea = i;
+  [0,1].forEach(idx=> el('ideacard-'+idx).classList.toggle('selected', idx===i));
+  el('btn-3').disabled = false;
+}
+async function submitStep3(){
+  el('btn-3').disabled = true; showLoading('result-3');
+  const chosen = state.selectedIdea===0 ? state.ideaA : state.ideaB;
+  const prompt = `우리 팀은 다음 질문들에 이렇게 답했어:\nQ1(${state.reflectQ[0]}): ${state.reflectA[0]}\nQ2(${state.reflectQ[1]}): ${state.reflectA[1]}\n\n그리고 우리가 고른 해결 아이디어는: "${chosen}"\n\n이 아이디어를 바탕으로 비즈니스 모델을 설계해줘. 그리고 비즈니스 모델 설계 일반에 대해 이 팀이 기억할 만한 짧은 인사이트도 1개 알려줘. 반드시 아래 JSON 형식으로만 답하고 다른 텍스트는 절대 포함하지 마:\n{"customer":"...", "problem":"...", "solution":"...", "revenue":"...", "value":"...", "risk":"...", "insight":"..."}\ncustomer/problem/solution/revenue/value는 각 40자 이내. risk는 이 모델에서 가장 위험한 가정 1가지를 60자 이내로. insight는 60자 이내로.`;
+  try{
+    const raw = await callClaude(prompt);
+    let data;
+    try{ data = JSON.parse(stripFence(raw,'json')); }
+    catch(e){ el('result-3').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(raw)}</div>`; el('btn-3').disabled=false; return; }
+    state.canvasRisk = data.risk || '';
+    el('result-3').innerHTML = `
+      <div class="canvas-grid">
+        <div class="canvas-box"><span class="lbl">👤 고객</span><div class="val">${escapeHtml(data.customer||'-')}</div></div>
+        <div class="canvas-box"><span class="lbl">⚡ 문제</span><div class="val">${escapeHtml(data.problem||'-')}</div></div>
+        <div class="canvas-box"><span class="lbl">🛠️ 해결책</span><div class="val">${escapeHtml(data.solution||'-')}</div></div>
+        <div class="canvas-box"><span class="lbl">💰 수익모델</span><div class="val">${escapeHtml(data.revenue||'-')}</div></div>
+        <div class="canvas-box wide"><span class="lbl">⭐ 핵심가치</span><div class="val">${escapeHtml(data.value||'-')}</div></div>
+      </div>
+      <div class="risk-box"><span class="lbl">⚠️ Risk Flag — 이 가정이 틀리면?</span><div class="val">${escapeHtml(data.risk||'-')}</div></div>
+      ${insightHtml(data.insight)}
+      <div class="mentor-check">
+        <input type="checkbox" id="mentorCheck" onchange="el('btn-nextto4').disabled = !this.checked;">
+        <label for="mentorCheck">멘토와 함께 이 위험 신호에 대해 이야기 나눴어요</label>
+      </div>
+      <div class="btn-row"><button class="step-btn" id="btn-nextto4" onclick="goToStation4()" disabled>다음으로 → 화면 설계</button></div>`;
+  }catch(e){
+    showError('result-3', e.message, 'submitStep3'); el('btn-3').disabled=false;
+  }
+}
+function goToStation4(){ markDone(3); unlockPage(4); }
+
+/* STATION 4 : MAP */
+async function submitStep4Map(){
+  const s1 = el('screen-1').value.trim(), s2 = el('screen-2').value.trim(), s3 = el('screen-3').value.trim();
+  const gamify = el('gamifyInput').value.trim();
+  const errEl4 = el('err-4');
+  if(!s1 || !s2 || !s3 || !gamify){ errEl4.textContent='화면 3개와 게임화 요소를 모두 채워주세요'; errEl4.style.display='block'; return; }
+  errEl4.style.display='none';
+  state.screens = [s1,s2,s3]; state.gamify = gamify;
+  el('btn-4').disabled = true; showLoading('result-4');
+  const prompt = `우리가 계획한 화면은 이 3개야:\n1) ${s1}\n2) ${s2}\n3) ${s3}\n\n그리고 넣고 싶은 게임화 요소는 "${gamify}"야.\n\n이 중에서 우리 서비스의 차별점을 가장 잘 보여줄 수 있는 화면 1개를 프로토타입으로 추천해줘. 그리고 게임화 요소에 대한 짧은 개선 팁과, 화면 설계 일반에 대한 인사이트도 1개 알려줘. 반드시 아래 JSON 형식으로만 답해:\n{"recommend_index": 1, "reason":"...", "gamify_tip":"...", "insight":"..."}\nrecommend_index는 1, 2, 3 중 하나의 숫자로만. reason은 60자 이내, gamify_tip은 60자 이내, insight는 60자 이내로.`;
+  try{
+    const raw = await callClaude(prompt);
+    let data;
+    try{ data = JSON.parse(stripFence(raw,'json')); }
+    catch(e){ el('result-4').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(raw)}</div>`; el('btn-4').disabled=false; return; }
+    const recIdx = Math.min(3, Math.max(1, parseInt(data.recommend_index)||1)) - 1;
+    el('result-4').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR 추천</span>${escapeHtml(data.reason||'')}</div>${insightHtml(data.gamify_tip)}${insightHtml(data.insight)}`;
+    buildFlagshipSelectRow(recIdx);
+    el('flagshipWrap').style.display = 'block';
+  }catch(e){
+    showError('result-4', e.message, 'submitStep4Map'); el('btn-4').disabled=false;
+  }
+}
+function buildFlagshipSelectRow(recIdx){
+  const row = el('flagshipSelectRow'); row.innerHTML='';
+  state.screens.forEach((text, i)=>{
+    const btn = document.createElement('button');
+    btn.type='button'; btn.className='obs-chip'; btn.id='flagchip-'+i;
+    btn.style.position='relative';
+    btn.innerHTML = `${i===recIdx?'<span class="ai-pick-badge">AI 추천</span>':''}<span class="chip-tag">화면 ${i+1}</span>${escapeHtml(text.slice(0,80))}${text.length>80?'…':''}`;
+    btn.onclick = ()=> selectFlagship(i);
+    row.appendChild(btn);
+  });
+}
+function selectFlagship(i){
+  state.flagshipIndex = i;
+  [0,1,2].forEach(idx=> el('flagchip-'+idx).classList.toggle('selected', idx===i));
+  el('btn-nextto5').disabled = false;
+}
+function goToStation5(){ markDone(4); unlockPage(5); }
+
+/* STATION 5 : BUILD */
+async function submitStep5(){
+  const feature = el('priorityFeature').value.trim();
+  if(!feature){ el('priorityFeature').style.borderColor='#FF5C7A'; el('priorityFeature').focus(); return; }
+  state.priorityFeature = feature;
+  const flagshipScreen = state.screens[state.flagshipIndex];
+  el('btn-5').disabled = true; showLoading('result-5');
+  const prompt = `우리가 프로토타입으로 만들 화면은 "${flagshipScreen}"이야. 이 서비스의 게임화 요소는 "${state.gamify}"이고, 이 화면의 핵심 동작은 "${feature}"야.\n\n이 화면 하나를 실제로 작동하는 프로토타입 코드로 만들어줘. 조건:\n1) <style> 블록 하나와 그 아래 이어지는 HTML 마크업만 작성해 (DOCTYPE, html, head, body 태그는 쓰지 마)\n2) 화면 제목과 핵심 동작(${feature})을 중심으로 구성해줘\n3) 버튼을 누르면 화면 안의 텍스트나 상태가 실제로 바뀌는 간단한 자바스크립트를 10줄 이내로 추가해서, 정적인 화면이 아니라 실제로 눌러볼 수 있게 만들어줘\n4) 밝고 친근한 색상과 여백을 사용한 깔끔한 디자인으로 만들어\n5) 코드는 최대한 간결하게, 설명이나 주석 없이 코드만 출력해 (마크다운 코드펜스도 쓰지 마)`;
+  try{
+    const raw = await callClaude(prompt);
+    const code = stripFence(raw,'html');
+    el('result-5').innerHTML = `
+      <div class="browser-frame">
+        <div class="browser-chrome"><span></span><span></span><span></span><div class="url">${escapeHtml(state.teamName.toLowerCase().replace(/\s+/g,''))}.app</div></div>
+        <iframe id="proto-frame" title="프로토타입 미리보기"></iframe>
+      </div>
+      <div class="proto-cheer">🎉 "${escapeHtml(flagshipScreen.split(/[-–—]/)[0].trim())}" 화면 완성!</div>
+      <div class="btn-row" style="justify-content:center;"><button class="step-btn" onclick="goToStation6()">다음으로 → 테스트·피치</button></div>`;
+    el('proto-frame').srcdoc = code;
+  }catch(e){
+    showError('result-5', e.message, 'submitStep5'); el('btn-5').disabled=false;
+  }
+}
+function goToStation6(){ markDone(5); unlockPage(6); }
+
+/* STATION 6 : TEST & PITCH */
+async function submitStep6a(){
+  el('btn-6a').disabled = true; showLoading('result-6a');
+  const prompt = `우리가 짚은 위험 신호는 "${state.canvasRisk}"였어. 이 위험 신호를 바탕으로, 실제 고객이나 투자자가 던질 법한 날카로운 질문을 딱 1개만 만들어줘. 반드시 아래 JSON 형식으로만 답해:\n{"question":"..."}\n질문은 60자 이내로.`;
+  try{
+    const raw = await callClaude(prompt);
+    let data;
+    try{ data = JSON.parse(stripFence(raw,'json')); }
+    catch(e){ el('result-6a').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(raw)}</div>`; el('btn-6a').disabled=false; return; }
+    state.objectionQuestion = data.question || '';
+    el('result-6a').innerHTML = `<div class="customer-bubble"><span class="who">🗣️ 투자자의 질문</span><p>"${escapeHtml(state.objectionQuestion)}"</p></div>`;
+    el('objectionAnswerWrap').style.display = 'block';
+  }catch(e){
+    showError('result-6a', e.message, 'submitStep6a'); el('btn-6a').disabled=false;
+  }
+}
+async function submitStep6b(){
+  const answer = el('objectionAnswer').value.trim();
+  if(!answer){ el('objectionAnswer').style.borderColor='#FF5C7A'; el('objectionAnswer').focus(); return; }
+  el('btn-6b').disabled = true; showLoading('result-6b');
+  const otherScreens = state.screens.filter((s,i)=> i!==state.flagshipIndex).join(', ');
+  const prompt = `가상 고객의 질문 "${state.objectionQuestion}"에 우리 팀은 이렇게 답했어: "${answer}"\n\n지금까지의 문제, 비즈니스 모델, 이 답변, 그리고 앞으로 만들 예정인 다른 화면들(${otherScreens})까지 모두 반영해서 1분 분량의 발표 스크립트를 만들어줘. 구성은 문제 제기 → 해결책 소개 → 예상 질문에 대한 우리의 답 → 앞으로의 확장 계획 → 기대 임팩트 순서로. 발표자는 중고등학생이고 청중은 또래 친구들이야. 자신감 있고 신나는 톤으로, 300자 내외로 작성해.`;
+  try{
+    const text = await callClaude(prompt);
+    el('result-6b').innerHTML = `<div class="pitch-card"><p>${escapeHtml(text)}</p></div>`;
+    markDone(6);
+    setTimeout(fullConfetti, 200);
+    el('finale').style.display = 'block';
+    setTimeout(()=> el('finale').scrollIntoView({behavior:'smooth', block:'center'}), 300);
+  }catch(e){
+    showError('result-6b', e.message, 'submitStep6b'); el('btn-6b').disabled=false;
+  }
+}
+</script>
+</body>
+</html>
