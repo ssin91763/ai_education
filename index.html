@@ -121,6 +121,8 @@
   #page-1 .page-num{color:var(--c1);} #page-2 .page-num{color:var(--c2);} #page-3 .page-num{color:#FFD93D;}
   #page-4 .page-num{color:var(--c4);} #page-5 .page-num{color:var(--c5);} #page-6 .page-num{color:#B3A4FF;}
   .page-head h2{font-family:'Jua',sans-serif; font-weight:400; font-size:22px; margin:7px 0 12px; line-height:1.4; color:var(--ink);}
+  .concept-badge{display:inline-flex; align-items:center; gap:5px; font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:11px; color:var(--ink-faint); background:transparent; border:1.5px solid var(--border-strong); border-radius:100px; padding:4px 11px; margin-bottom:10px;}
+  .concept-badge b{font-weight:800; color:var(--ink-soft);}
   .guide{font-size:13px; color:var(--ink-soft); line-height:1.6; display:flex; gap:8px; align-items:baseline; margin:0; background:var(--card-alt); border-radius:10px; padding:10px 14px;}
   .guide .gtag{font-family:'Jua',sans-serif; font-size:11px; color:var(--ink-faint); white-space:nowrap;}
   .lead{color:var(--ink-soft); font-size:14px; line-height:1.65; margin:0 0 18px;}
@@ -186,6 +188,33 @@
   .insight-card .ic-emoji{font-size:18px;}
   .insight-card .ic-body{font-size:13px; line-height:1.6; color:var(--ink);}
   .insight-card .ic-tag{font-family:'Jua',sans-serif; font-size:11px; color:#FFE27A; display:block; margin-bottom:3px;}
+
+  .freechat{margin-top:14px; background:var(--card-alt); border-radius:16px; padding:14px 16px; border:1.5px dashed var(--border-strong);}
+  .freechat-head{font-family:'Jua',sans-serif; font-size:12.5px; color:var(--ink); margin-bottom:10px;}
+  .freechat-optional{font-family:'Noto Sans KR',sans-serif; font-weight:500; font-size:11px; color:var(--ink-faint); margin-left:4px;}
+  .freechat-log{display:flex; flex-direction:column; gap:8px; margin-bottom:10px; max-height:280px; overflow-y:auto;}
+  .freechat-msg{font-size:13px; line-height:1.6; padding:9px 13px; border-radius:14px; max-width:88%; word-break:break-word;}
+  .freechat-msg.user{align-self:flex-end; background:var(--c6-tint); color:var(--ink); border-bottom-right-radius:4px;}
+  .freechat-msg.ai{align-self:flex-start; background:rgba(255,255,255,.06); color:var(--ink-soft); border-bottom-left-radius:4px;}
+  .freechat-msg.ai.freechat-error{color:#FFD3DC; background:var(--danger-tint);}
+  .freechat-row{display:flex; gap:8px;}
+  .freechat-row input{flex:1; margin:0;}
+  .freechat-row button{white-space:nowrap;}
+  .freechat-tip{font-size:11.5px; color:var(--ink-faint); line-height:1.5; margin-bottom:10px; background:rgba(255,255,255,.04); border-radius:10px; padding:8px 11px;}
+
+  .prompt-reveal{margin-top:10px; font-size:12px;}
+  .prompt-reveal summary{cursor:pointer; color:var(--ink-faint); font-weight:600; list-style:none; display:inline-flex; align-items:center; gap:5px;}
+  .prompt-reveal summary::-webkit-details-marker{display:none;}
+  .prompt-reveal summary:before{content:'▸'; display:inline-block; transition:transform .15s ease;}
+  .prompt-reveal[open] summary:before{transform:rotate(90deg);}
+  .prompt-reveal summary:hover{color:var(--ink-soft);}
+  .prompt-reveal-body{margin-top:8px; background:rgba(0,0,0,.22); border-radius:12px; padding:12px 14px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.5px; line-height:1.6; color:var(--ink-soft); white-space:pre-wrap; word-break:break-word; max-height:220px; overflow-y:auto;}
+
+  .demo-fill-btn{display:none; font-size:11.5px; padding:6px 12px; margin:6px 0 2px;}
+  body.demo-active .demo-fill-btn{display:inline-flex; align-items:center; gap:4px;}
+  .demo-banner{display:none; background:var(--c3); color:#241C00; font-family:'Jua',sans-serif; font-size:11px; text-align:center; padding:6px; border-radius:100px; margin-bottom:10px;}
+  body.demo-active .demo-banner{display:block;}
+  .chat-gate-hint{font-size:11px; color:var(--ink-faint); margin-top:8px; line-height:1.5;}
 
   .reflect-block{margin-top:13px; background:var(--card-alt); border-radius:14px; padding:16px 18px;}
   .reflect-block + .reflect-block{margin-top:11px;}
@@ -271,10 +300,14 @@
   </div>
 
   <input type="text" id="teamNameInput" placeholder="팀 이름을 입력하세요">
-  <button class="primary-btn" onclick="startNotebook()">스프린트 시작! 🚀</button>
+  <button class="primary-btn" onclick="startNotebook(false)">스프린트 시작! 🚀</button>
+  <div style="margin-top:14px;">
+    <button class="secondary-btn" onclick="startNotebook(true)" style="font-size:12px; padding:8px 16px;">🎬 선생님 데모 모드로 빠르게 둘러보기</button>
+  </div>
 </section>
 
 <div class="notebook-shell" id="shell">
+  <div class="demo-banner">🎬 데모 모드 — 각 단계의 "✨ 예시로 채우기" 버튼으로 빠르게 시연할 수 있어요</div>
   <div class="team-banner">우리 팀 — <b id="teamBannerName"></b></div>
 
   <nav class="rail" id="rail">
@@ -295,15 +328,17 @@
         <span class="ghost-num">01</span>
         <span class="page-num">🔍 STAGE 01 · DISCOVER</span>
         <h2>최근 겪은 불편한 순간, 3가지만 적어보세요</h2>
+        <div class="concept-badge">📚 <b>디자인 씽킹 · 공감(Empathize)</b> — 해결책 대신 관찰부터</div>
         <p class="guide"><span class="gtag">GUIDE</span>아직 해결책은 생각하지 마세요. 지금은 "무슨 일이 있었는지"만 관찰해요.</p>
       </div>
+      <button type="button" class="secondary-btn demo-fill-btn" onclick="fillDemo('stage1')">✨ 예시로 채우기</button>
       <div class="obs-grid">
         <div class="obs-card"><span class="num">관찰 01</span><textarea id="obs-1" placeholder="언제, 어디서, 누가, 무엇 때문에 불편했나요?"></textarea>
-          <div class="example-box"><b>📝 예시</b>쉬는 시간 10분 동안 유튜브 쇼츠를 보다가 수업 종이 쳐도 못 끄고 지각하는 친구들이 많아요</div></div>
+          <div class="example-box"><b>📝 예시</b>점심시간에 급식실 앞에 길게 줄을 서다가 정작 밥 먹을 시간이 10분도 안 남을 때가 많아요</div></div>
         <div class="obs-card"><span class="num">관찰 02</span><textarea id="obs-2" placeholder="두 번째 상황을 적어보세요"></textarea>
-          <div class="example-box"><b>📝 예시</b>자기 전에 넷플릭스 한 편만 본다고 했다가 새벽까지 정주행하고 다음 날 수업에 집중을 못해요</div></div>
+          <div class="example-box"><b>📝 예시</b>인기 메뉴가 나오는 날은 자리가 꽉 차서 앉을 곳을 한참 찾아야 해요</div></div>
         <div class="obs-card"><span class="num">관찰 03</span><textarea id="obs-3" placeholder="세 번째 상황을 적어보세요"></textarea>
-          <div class="example-box"><b>📝 예시</b>쉬는 시간에 다 같이 놀기보다 각자 폰으로 숏폼만 보느라 친구들끼리 대화가 줄었어요</div></div>
+          <div class="example-box"><b>📝 예시</b>쉬는 시간마다 매점에 우르르 몰려서 계산대 줄이 복도까지 이어져요</div></div>
       </div>
       <div class="field-error" id="hint-1">세 칸 모두 채워야 다음으로 넘어갈 수 있어요</div>
       <div class="btn-row"><button class="step-btn" id="btn-1" onclick="finishStation1()">리서치 완료! → 문제 정의로</button></div>
@@ -315,8 +350,10 @@
         <span class="ghost-num">02</span>
         <span class="page-num">🎯 STAGE 02 · DEFINE</span>
         <h2>가장 파고들고 싶은 문제 하나를 정의해요</h2>
+        <div class="concept-badge">📚 <b>디자인 씽킹 · 정의(Define)</b> — HMW(How Might We) 문장 기법</div>
         <p class="guide"><span class="gtag">GUIDE</span>문장을 채우면서 "누구의 문제인지" 스스로 명확히 해보세요.</p>
       </div>
+      <button type="button" class="secondary-btn demo-fill-btn" onclick="fillDemo('stage2form')">✨ 예시로 채우기 (관찰 선택 포함)</button>
       <span class="field-label">1️⃣ 세 관찰 중 가장 중요한 것을 골라주세요</span>
       <div class="obs-select-row" id="obsSelectRow"></div>
       <span class="field-label">2️⃣ 아래 문장을 채워 문제를 정의해보세요</span>
@@ -325,13 +362,15 @@
         <input type="text" id="hmw-what" placeholder="무엇 때문에" size="10"> 때문에
         <input type="text" id="hmw-pain" placeholder="어떤 어려움" size="12"> 을(를) 겪는 문제를 해결하고 싶다.
       </div>
-      <div class="example-box"><b>📝 예시</b>우리는 [쉬는 시간과 자기 전에 영상을 보는 중·고등학생]이 [영상 시청을 스스로 멈추기 어려워서] [시간 관리 실패와 수업 지각]을 겪는 문제를 해결하고 싶다.</div>
+      <div class="example-box"><b>📝 예시</b>우리는 [급식실과 매점을 이용하는 학생들]이 [지금 얼마나 혼잡한지 몰라서] [줄 서다가 식사 시간과 쉬는 시간을 낭비하는] 문제를 해결하고 싶다.</div>
       <div class="field-error" id="err-2"></div>
       <div class="btn-row"><button class="step-btn" id="btn-2" onclick="submitStep2()">AI에게 검증받기</button></div>
       <div class="result" id="result-2"></div>
       <div id="reflectArea" style="display:none;">
+        <button type="button" class="secondary-btn demo-fill-btn" onclick="fillDemo('stage2reflect')">✨ 예시로 채우기</button>
         <div class="reflect-block"><p class="reflect-q" id="rq1"></p><textarea id="ra1" placeholder="이 질문에 대한 우리 팀의 생각을 적어보세요"></textarea></div>
         <div class="reflect-block"><p class="reflect-q" id="rq2"></p><textarea id="ra2" placeholder="이 질문에 대한 우리 팀의 생각을 적어보세요"></textarea></div>
+        <p class="chat-gate-hint">➡️ 위쪽 "AI 멘토에게 더 물어보기" 채팅창에서 최소 1번은 질문해야 다음으로 넘어갈 수 있어요</p>
         <div class="field-error" id="err-reflect"></div>
         <div class="btn-row"><button class="step-btn" onclick="finishStation2()">생각 정리 완료! → 솔루션 설계로</button></div>
       </div>
@@ -343,13 +382,15 @@
         <span class="ghost-num">03</span>
         <span class="page-num">💡 STAGE 03 · IDEATE</span>
         <h2>해결 아이디어를 2개 떠올리고, 하나를 골라요</h2>
+        <div class="concept-badge">📚 <b>디자인 씽킹 · 발상(Ideate)</b> + <b>린 스타트업 · 비즈니스 모델 캔버스</b></div>
         <p class="guide"><span class="gtag">GUIDE</span>완벽하지 않아도 괜찮아요. 방향이 다른 아이디어 2개면 충분해요.</p>
       </div>
+      <button type="button" class="secondary-btn demo-fill-btn" onclick="fillDemo('stage3form')">✨ 예시로 채우기</button>
       <div class="idea-grid">
         <div><textarea id="idea-a" placeholder="아이디어 A — 어떻게 이 문제를 해결할까요?"></textarea>
-          <div class="example-box"><b>📝 예시</b>쉬는 시간마다 타이머를 보여주고, 끝나면 친구와 함께하는 오프스크린 미니게임으로 전환되는 앱</div></div>
+          <div class="example-box"><b>📝 예시</b>급식실·매점의 실시간 혼잡도를 보여주고 한산한 시간대를 추천해주는 앱</div></div>
         <div><textarea id="idea-b" placeholder="아이디어 B — 다른 방식으로도 생각해보세요"></textarea>
-          <div class="example-box"><b>📝 예시</b>영상 시청 전 "진짜 지금 볼 시간 있어?"라고 묻고 이번 주 목표 시간을 보여주는 브라우저 확장 프로그램</div></div>
+          <div class="example-box"><b>📝 예시</b>학생들이 직접 줄 길이를 체크인하면 자동으로 혼잡도를 집계해서 공유하는 앱</div></div>
       </div>
       <div class="field-error" id="err-3"></div>
       <div class="btn-row"><button class="secondary-btn" id="btn-lockideas" onclick="lockIdeas()">두 아이디어 확정하고 고르기</button></div>
@@ -367,25 +408,33 @@
         <span class="ghost-num">04</span>
         <span class="page-num">🗺️ STAGE 04 · MAP</span>
         <h2>이 서비스에 필요한 화면 3개를 그려봐요</h2>
+        <div class="concept-badge">📚 <b>UX 설계 · 정보 구조(IA)</b> — 화면 단위로 서비스 쪼개보기</div>
         <p class="guide"><span class="gtag">GUIDE</span>앱이 실제로 어떻게 생겼을지, 화면 단위로 쪼개서 생각해봐요.</p>
       </div>
+      <button type="button" class="secondary-btn demo-fill-btn" onclick="fillDemo('stage4form')">✨ 예시로 채우기</button>
       <div class="obs-grid">
         <div class="obs-card"><span class="num">화면 01</span><textarea id="screen-1" placeholder="화면 이름 — 이 화면에서 무엇을 하나요?"></textarea>
-          <div class="example-box"><b>📝 예시</b>홈 — 오늘 목표와 연속 기록(스트릭)을 보여줌</div></div>
+          <div class="example-box"><b>📝 예시</b>홈 — 지금 급식실·매점의 혼잡도를 한눈에 보여줌</div></div>
         <div class="obs-card"><span class="num">화면 02</span><textarea id="screen-2" placeholder="화면 이름 — 이 화면에서 무엇을 하나요?"></textarea>
-          <div class="example-box"><b>📝 예시</b>세션 진행 — 실시간 타이머와 격려 메시지</div></div>
+          <div class="example-box"><b>📝 예시</b>혼잡도 상세 — 시간대별 혼잡도 그래프와 한산한 시간 추천</div></div>
         <div class="obs-card"><span class="num">화면 03</span><textarea id="screen-3" placeholder="화면 이름 — 이 화면에서 무엇을 하나요?"></textarea>
-          <div class="example-box"><b>📝 예시</b>완료 — 포인트·뱃지 같은 보상을 지급</div></div>
+          <div class="example-box"><b>📝 예시</b>알림 설정 — 원하는 혼잡도 이하일 때 알림 받기</div></div>
       </div>
       <span class="field-label">이 서비스에 넣을 재미 요소(게임화)는 무엇인가요?</span>
-      <input type="text" class="single-input" id="gamifyInput" placeholder="예: 스트릭 + 포인트 + 캐릭터 성장">
-      <div class="example-box"><b>📝 예시</b>연속 일수 스트릭, 포인트 적립, 나무 캐릭터가 자라는 성장 시스템</div>
+      <input type="text" class="single-input" id="gamifyInput" placeholder="예: 포인트 적립 + 할인 쿠폰 교환">
+      <div class="example-box"><b>📝 예시</b>한산한 시간에 이용하거나 혼잡도를 체크인해준 학생에게 포인트를 적립해주고, 매점 할인 쿠폰으로 교환</div>
       <div class="field-error" id="err-4"></div>
       <div class="btn-row"><button class="step-btn" id="btn-4" onclick="submitStep4Map()">AI에게 화면 설계 검증받기</button></div>
       <div class="result" id="result-4"></div>
       <div id="flagshipWrap" style="display:none;">
         <span class="field-label">어떤 화면을 실제 프로토타입으로 만들까요?</span>
         <div class="obs-select-row" id="flagshipSelectRow"></div>
+        <div class="reflect-block">
+          <button type="button" class="secondary-btn demo-fill-btn" onclick="fillDemo('stage4reflect')">✨ 예시로 채우기</button>
+          <p class="reflect-q">🤔 AI 추천에 우리 팀은 동의하나요? 왜 이 화면을 골랐나요(혹은 AI와 다르게 골랐나요)?</p>
+          <textarea id="map-reflect" placeholder="우리 팀의 선택 이유를 적어보세요" oninput="checkStation4Ready()"></textarea>
+          <p class="chat-gate-hint">➡️ 위 자유 대화창에서 최소 1번은 질문해야 다음으로 넘어갈 수 있어요</p>
+        </div>
         <div class="btn-row"><button class="step-btn" id="btn-nextto5" onclick="goToStation5()" disabled>다음으로 → 프로토타입</button></div>
       </div>
     </section>
@@ -396,10 +445,12 @@
         <span class="ghost-num">05</span>
         <span class="page-num">🛠️ STAGE 05 · BUILD</span>
         <h2>선택한 화면을 실제로 작동하게 만들어요</h2>
+        <div class="concept-badge">📚 <b>린 스타트업 · MVP</b> — 최소 기능으로 빠르게 검증하기</div>
         <p class="guide"><span class="gtag">GUIDE</span>이 화면에서 사용자가 가장 먼저 누를 버튼이나 동작을 정해봐요.</p>
       </div>
-      <input type="text" class="single-input" id="priorityFeature" placeholder="예: 디톡스 시작하기 버튼을 누르면 타이머가 시작됨" style="margin-top:16px;">
-      <div class="example-box"><b>📝 예시</b>"디톡스 시작하기" 버튼을 누르면 카운트다운 타이머가 화면에 뜨고 실시간으로 줄어듦</div>
+      <button type="button" class="secondary-btn demo-fill-btn" onclick="fillDemo('stage5form')" style="margin-top:16px;">✨ 예시로 채우기</button>
+      <input type="text" class="single-input" id="priorityFeature" placeholder="예: 혼잡도 확인하기 버튼을 누르면 대기 인원이 표시됨" style="margin-top:16px;">
+      <div class="example-box"><b>📝 예시</b>"혼잡도 확인하기" 버튼을 누르면 지금 대기 인원과 예상 대기시간이 화면에 표시됨</div>
       <div class="btn-row"><button class="step-btn" id="btn-5" onclick="submitStep5()">이 화면 프로토타입으로 만들기</button></div>
       <div class="result" id="result-5"></div>
     </section>
@@ -410,21 +461,28 @@
         <span class="ghost-num">06</span>
         <span class="page-num">🚀 STAGE 06 · TEST &amp; PITCH</span>
         <h2>예상 질문에 답하고, 피치로 마무리해요</h2>
+        <div class="concept-badge">📚 <b>린 스타트업 · 고객 검증(Validate)</b> & 피치(Pitch)</div>
         <p class="guide"><span class="gtag">GUIDE</span>날카로운 질문에 답해볼수록 피치가 단단해져요.</p>
       </div>
       <div class="btn-row" style="margin-top:16px;"><button class="step-btn" id="btn-6a" onclick="submitStep6a()">가상 고객 질문 받기</button></div>
       <div class="result" id="result-6a"></div>
       <div id="objectionAnswerWrap" style="display:none;">
+        <button type="button" class="secondary-btn demo-fill-btn" onclick="fillDemo('stage6form')">✨ 예시로 채우기</button>
         <span class="field-label">이 질문에 우리 팀은 어떻게 답할까요?</span>
         <textarea id="objectionAnswer" placeholder="구체적으로 답해볼수록 좋아요"></textarea>
-        <div class="example-box"><b>📝 예시</b>미니게임은 최대 5분으로 제한하고, 친구와 함께하는 오프스크린 미션도 섞어서 화면 시간을 늘리지 않게 설계했어요</div>
+        <div class="example-box"><b>📝 예시</b>처음엔 급식실 입구에 QR 체크인을 설치해서 자동으로 인원을 집계하고, 참여율 높은 반에는 매점 할인 쿠폰을 줘서 데이터가 계속 정확하게 쌓이도록 유도할 계획이에요</div>
+        <p class="chat-gate-hint">➡️ 위 자유 대화창에서 최소 1번은 질문해야 진행할 수 있어요</p>
+        <div class="field-error" id="err-6b"></div>
         <div class="btn-row"><button class="step-btn" id="btn-6b" onclick="submitStep6b()">답변 완료! → 피치 스크립트 만들기</button></div>
       </div>
       <div class="result" id="result-6b"></div>
       <div class="finale" id="finale" style="display:none;">
         <h3>🎉 스프린트 완료!</h3>
-        <p>화면을 그대로 넘기며 발표해보세요. 다음 팀 차례라면 아래 버튼으로 새로 시작하면 됩니다.</p>
-        <button class="primary-btn" onclick="handleReset()">다음 팀을 위해 새로 시작</button>
+        <p>화면을 그대로 넘기며 발표해보세요. 결과를 남기고 싶다면 먼저 다운로드하세요.</p>
+        <div class="btn-row" style="justify-content:center;">
+          <button class="secondary-btn" onclick="downloadSummary()">📄 결과 요약 다운로드</button>
+          <button class="primary-btn" onclick="handleReset()">다음 팀을 위해 새로 시작</button>
+        </div>
       </div>
     </section>
 
@@ -447,10 +505,11 @@ const LOADING_MESSAGES = ['AI 멘토가 아이디어를 곱씹는 중... 🤔','
 let state = {
   teamName:'', messages:[], xp:0,
   observations:['','',''], selectedObs:null,
-  hmwSentence:'', reflectQ:['',''], reflectA:['',''],
-  ideaA:'', ideaB:'', selectedIdea:null,
-  canvasRisk:'', screens:['','',''], gamify:'', flagshipIndex:null,
-  priorityFeature:'', objectionQuestion:''
+  hmwSentence:'', reflectQ:['',''], reflectA:['',''], problemAssessment:'', problemInsight:'',
+  ideaA:'', ideaB:'', selectedIdea:null, businessModel:null,
+  canvasRisk:'', riskReflection:'', screens:['','',''], gamify:'', flagshipIndex:null, mapReflection:'', mapRecommendation:null,
+  priorityFeature:'', objectionQuestion:'', objectionAnswer:'', pitchScript:'', protoCode:'',
+  freeChatLogs:{}, demoMode:false
 };
 
 function el(id){ return document.getElementById(id); }
@@ -492,10 +551,15 @@ function showXpToast(amount){
   setTimeout(()=> toast.remove(), 1300);
 }
 
-function startNotebook(){
-  const name = el('teamNameInput').value.trim();
-  if(!name){ el('teamNameInput').style.borderColor='#FF5C7A'; el('teamNameInput').focus(); return; }
+function startNotebook(isDemo){
+  let name = el('teamNameInput').value.trim();
+  if(!name){
+    if(isDemo){ name = '데모팀'; }
+    else { el('teamNameInput').style.borderColor='#FF5C7A'; el('teamNameInput').focus(); return; }
+  }
   state.teamName = name;
+  state.demoMode = !!isDemo;
+  if(state.demoMode) document.body.classList.add('demo-active');
   el('gate').style.display='none';
   el('shell').classList.add('active');
   el('teamBannerName').textContent = name;
@@ -538,12 +602,12 @@ function updateProgress(){
   el('xpPill').textContent = state.xp + ' XP';
 }
 
-async function callClaude(userContent){
+async function callClaude(userContent, maxTokens){
   state.messages.push({ role:'user', content:userContent });
   const response = await fetch(PROXY_URL, {
     method:"POST",
     headers:{"Content-Type":"application/json", "x-class-token": CLASS_TOKEN},
-    body: JSON.stringify({ model:"claude-sonnet-5", max_tokens:1000, system:SYSTEM_PROMPT, messages:state.messages })
+    body: JSON.stringify({ model:"claude-sonnet-5", max_tokens:(maxTokens||1000), system:SYSTEM_PROMPT, messages:state.messages })
   });
   if(!response.ok){ state.messages.pop(); throw new Error('AI 요청에 실패했어요 (status ' + response.status + ')'); }
   const data = await response.json();
@@ -560,6 +624,132 @@ function showError(id, msg, retryFn){ el(id).innerHTML = `<div class="error-box"
 function insightHtml(text){
   if(!text) return '';
   return `<div class="insight-card"><span class="ic-emoji">💡</span><div><span class="ic-tag">INSIGHT</span><div class="ic-body">${escapeHtml(text)}</div></div></div>`;
+}
+// AI 리터러시 목적: 우리가 실제로 AI에게 어떤 프롬프트를 보냈는지 학생이 열어볼 수 있게 공개한다.
+function promptRevealHtml(promptText){
+  if(!promptText) return '';
+  return `<details class="prompt-reveal"><summary>AI에게 실제로 보낸 질문(프롬프트) 보기</summary><div class="prompt-reveal-body">${escapeHtml(promptText)}</div></details>`;
+}
+
+/* DEMO MODE — 선생님이 프로젝터로 빠르게 시연할 때, 20개 가까운 칸을 라이브로 타이핑하지
+   않도록 예시 데이터를 한 번에 채워주는 기능. 데모 모드로 시작했을 때만 버튼이 보이고,
+   일반 학생 진행 화면에는 나타나지 않는다 (student용 지름길로 악용되지 않도록). */
+const DEMO_DATA = {
+  obs1:'점심시간에 급식실 앞에 길게 줄을 서다가 정작 밥 먹을 시간이 10분도 안 남을 때가 많아요',
+  obs2:'인기 메뉴가 나오는 날은 자리가 꽉 차서 앉을 곳을 한참 찾아야 해요',
+  obs3:'쉬는 시간마다 매점에 우르르 몰려서 계산대 줄이 복도까지 이어져요',
+  hmwWho:'급식실과 매점을 이용하는 학생들', hmwWhat:'지금 얼마나 혼잡한지 몰라서', hmwPain:'줄 서다가 식사 시간과 쉬는 시간을 낭비하는',
+  ra1:'가장 힘들어하는 건 급식실이 멀어서 이동 시간까지 손해 보는 저학년 학생들 같아요', ra2:'거의 매일, 특히 인기 메뉴가 나오는 날 더 심해지는 것 같아요',
+  ideaA:'급식실·매점의 실시간 혼잡도를 보여주고 한산한 시간대를 추천해주는 앱',
+  ideaB:'학생들이 직접 줄 길이를 체크인하면 자동으로 혼잡도를 집계해서 공유하는 앱',
+  riskReflect:'학생들이 체크인을 귀찮아하거나 장난으로 잘못 입력하면 혼잡도 정보가 부정확해질 수 있으니, 참여를 유도할 방법이 필요할 것 같아요',
+  screen1:'홈 — 지금 급식실·매점의 혼잡도를 한눈에 보여줌', screen2:'혼잡도 상세 — 시간대별 혼잡도 그래프와 한산한 시간 추천', screen3:'알림 설정 — 원하는 혼잡도 이하일 때 알림 받기',
+  gamify:'한산한 시간에 이용하거나 혼잡도를 체크인해준 학생에게 포인트를 적립해주고, 매점 할인 쿠폰으로 교환',
+  mapReflect:'AI 추천에 동의해요. 혼잡도 상세 화면이 우리 서비스의 핵심 경험이라고 생각해요',
+  priorityFeature:'"혼잡도 확인하기" 버튼을 누르면 지금 대기 인원과 예상 대기시간이 화면에 표시됨',
+  objectionAnswer:'처음엔 급식실 입구에 QR 체크인을 설치해서 자동으로 인원을 집계하고, 참여율 높은 반에는 매점 할인 쿠폰을 줘서 데이터가 계속 정확하게 쌓이도록 유도할 계획이에요'
+};
+const DEMO_FILL_MAP = {
+  stage1:[['obs-1','obs1'],['obs-2','obs2'],['obs-3','obs3']],
+  stage2form:[['hmw-who','hmwWho'],['hmw-what','hmwWhat'],['hmw-pain','hmwPain']],
+  stage2reflect:[['ra1','ra1'],['ra2','ra2']],
+  stage3form:[['idea-a','ideaA'],['idea-b','ideaB']],
+  stage3reflect:[['risk-reflect','riskReflect']],
+  stage4form:[['screen-1','screen1'],['screen-2','screen2'],['screen-3','screen3'],['gamifyInput','gamify']],
+  stage4reflect:[['map-reflect','mapReflect']],
+  stage5form:[['priorityFeature','priorityFeature']],
+  stage6form:[['objectionAnswer','objectionAnswer']]
+};
+function fillDemo(key){
+  if(key==='stage2form' && state.selectedObs===null){ const chip = el('obschip-0'); if(chip) chip.click(); }
+  (DEMO_FILL_MAP[key]||[]).forEach(([id, dataKey])=>{
+    const target = el(id);
+    if(!target) return;
+    target.value = DEMO_DATA[dataKey];
+    target.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+}
+
+/* 자유 대화 최소 1회 의무화 — 이 유틸로 "이 단계에서 학생이 실제로 질문을 보낸 적 있는지" 확인한다. */
+function hasChatted(stageKey){
+  return (state.freeChatLogs[stageKey]||[]).some(m=> m.role==='user');
+}
+
+/* FREE CHAT — 각 단계의 구조화된 AI 피드백은 그대로 두고, 그 아래에 "더 물어보기"
+   자유 대화창을 붙인다. 이 대화는 상단 구조화 단계(callClaude가 쌓는 state.messages)와는
+   완전히 별도의 스레드로 관리해서, JSON 형식을 요구하는 다음 단계 호출에 영향을 주지 않는다. */
+function freeChatContext(stageKey){
+  const lines = [`팀 이름: ${state.teamName || '(미입력)'}`];
+  if(stageKey==='2'){
+    lines.push(`선택한 관찰: ${state.selectedObs!==null ? state.observations[state.selectedObs] : '(미선택)'}`);
+    lines.push(`문제 정의(HMW): ${state.hmwSentence || '(미입력)'}`);
+  } else if(stageKey==='3'){
+    lines.push(`문제 정의: ${state.hmwSentence || '(미입력)'}`);
+    lines.push(`선택한 아이디어: ${state.selectedIdea!==null ? (state.selectedIdea===0?state.ideaA:state.ideaB) : '(미선택)'}`);
+  } else if(stageKey==='4'){
+    lines.push(`계획한 화면: ${state.screens.filter(Boolean).join(' / ') || '(미입력)'}`);
+    lines.push(`게임화 요소: ${state.gamify || '(미입력)'}`);
+  } else if(stageKey==='6a'){
+    lines.push(`Risk Flag: ${state.canvasRisk || '(미입력)'}`);
+    lines.push(`가상 고객/투자자 질문: ${state.objectionQuestion || '(미입력)'}`);
+  }
+  return lines.join('\n');
+}
+function renderFreeChat(hostId, stageKey){
+  const host = el(hostId);
+  if(!host || el('freechat-log-'+stageKey)) return; // 이미 붙어있으면 중복 생성 방지
+  const wrap = document.createElement('div');
+  wrap.className = 'freechat';
+  wrap.innerHTML = `
+    <div class="freechat-head">🙋 AI 멘토에게 더 물어보기<span class="freechat-optional">(선택 — 궁금한 점을 편하게 물어보세요. 다음 단계로 넘어가는 덴 필요 없어요)</span></div>
+    <div class="freechat-tip">💡 <b>프롬프팅 팁</b>: "왜?", "예시를 들어줄래?", "다르게 생각하면?"처럼 구체적으로 물어볼수록 AI가 더 쓸모 있는 답을 줘요.</div>
+    <div class="freechat-log" id="freechat-log-${stageKey}"></div>
+    <div class="freechat-row">
+      <input type="text" class="single-input" id="freechat-input-${stageKey}" placeholder="예: 왜 이 질문이 중요한 거예요?">
+      <button class="secondary-btn" id="freechat-btn-${stageKey}" onclick="sendFreeChat('${stageKey}')">질문하기</button>
+    </div>`;
+  host.appendChild(wrap);
+  el('freechat-input-'+stageKey).addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendFreeChat(stageKey); } });
+  state.freeChatLogs[stageKey] = state.freeChatLogs[stageKey] || [];
+  renderFreeChatLog(stageKey);
+}
+function renderFreeChatLog(stageKey){
+  const logEl = el('freechat-log-'+stageKey);
+  if(!logEl) return;
+  const msgs = state.freeChatLogs[stageKey] || [];
+  logEl.innerHTML = msgs.map(m=> `<div class="freechat-msg ${m.role}${m.isError?' freechat-error':''}">${escapeHtml(m.text)}</div>`).join('');
+  logEl.scrollTop = logEl.scrollHeight;
+}
+async function sendFreeChat(stageKey){
+  const inputEl = el('freechat-input-'+stageKey), btn = el('freechat-btn-'+stageKey);
+  const text = inputEl.value.trim();
+  if(!text) return;
+  state.freeChatLogs[stageKey].push({ role:'user', text });
+  inputEl.value=''; inputEl.disabled = true; btn.disabled = true;
+  renderFreeChatLog(stageKey);
+  const logEl = el('freechat-log-'+stageKey);
+  logEl.innerHTML += `<div class="freechat-msg ai"><div class="spinner" style="width:11px;height:11px;border-width:2px;display:inline-block;"></div></div>`;
+  logEl.scrollTop = logEl.scrollHeight;
+  try{
+    const history = state.freeChatLogs[stageKey].map(m=> ({ role: m.role==='ai' ? 'assistant' : 'user', content: m.text }));
+    const system = SYSTEM_PROMPT + "\n\n[현재 팀 상황]\n" + freeChatContext(stageKey) + "\n\n지금은 형식 제한이 없는 자유 대화 모드입니다. JSON이나 정해진 틀 없이 친근한 말로, 3~5문장 이내로 답하세요. 필요하면 되묻는 질문도 함께 던지세요.";
+    const response = await fetch(PROXY_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json", "x-class-token": CLASS_TOKEN},
+      body: JSON.stringify({ model:"claude-sonnet-5", max_tokens:500, system, messages:history })
+    });
+    if(!response.ok) throw new Error('AI 요청에 실패했어요 (status ' + response.status + ')');
+    const data = await response.json();
+    const replyText = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    state.freeChatLogs[stageKey].push({ role:'ai', text: replyText || '(응답이 비어있어요, 다시 물어봐주세요)' });
+  }catch(e){
+    state.freeChatLogs[stageKey].push({ role:'ai', text: '⚠️ ' + e.message, isError:true });
+  }
+  inputEl.disabled = false; btn.disabled = false;
+  renderFreeChatLog(stageKey);
+  inputEl.focus();
+  if(stageKey==='3' && el('risk-reflect')) refreshStage3Gate();
+  if(stageKey==='4' && el('map-reflect')) checkStation4Ready();
 }
 
 /* STATION 1 */
@@ -604,7 +794,9 @@ async function submitStep2(){
     try{ data = JSON.parse(stripFence(raw,'json')); }
     catch(e){ el('result-2').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(raw)}</div>`; el('btn-2').disabled=false; return; }
     state.reflectQ = [data.question1||'', data.question2||''];
-    el('result-2').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(data.assessment||'')}</div>${insightHtml(data.insight)}`;
+    state.problemAssessment = data.assessment || ''; state.problemInsight = data.insight || '';
+    el('result-2').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(data.assessment||'')}</div>${insightHtml(data.insight)}${promptRevealHtml(prompt)}<div id="freechat-host-2"></div>`;
+    renderFreeChat('freechat-host-2', '2');
     el('rq1').textContent = 'Q1. ' + state.reflectQ[0];
     el('rq2').textContent = 'Q2. ' + state.reflectQ[1];
     el('reflectArea').style.display = 'block';
@@ -616,6 +808,7 @@ function finishStation2(){
   const a1 = el('ra1').value.trim(), a2 = el('ra2').value.trim();
   const errElR = el('err-reflect');
   if(!a1 || !a2){ errElR.textContent='두 질문에 모두 답해주세요'; errElR.style.display='block'; return; }
+  if(!hasChatted('2')){ errElR.textContent='다음으로 넘어가기 전에, 위 자유 대화창에서 AI 멘토에게 최소 1번은 질문해보세요'; errElR.style.display='block'; return; }
   errElR.style.display='none';
   state.reflectA = [a1,a2];
   markDone(2);
@@ -654,7 +847,7 @@ async function submitStep3(){
     let data;
     try{ data = JSON.parse(stripFence(raw,'json')); }
     catch(e){ el('result-3').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(raw)}</div>`; el('btn-3').disabled=false; return; }
-    state.canvasRisk = data.risk || '';
+    state.canvasRisk = data.risk || ''; state.businessModel = data;
     el('result-3').innerHTML = `
       <div class="canvas-grid">
         <div class="canvas-box"><span class="lbl">👤 고객</span><div class="val">${escapeHtml(data.customer||'-')}</div></div>
@@ -665,16 +858,26 @@ async function submitStep3(){
       </div>
       <div class="risk-box"><span class="lbl">⚠️ Risk Flag — 이 가정이 틀리면?</span><div class="val">${escapeHtml(data.risk||'-')}</div></div>
       ${insightHtml(data.insight)}
-      <div class="mentor-check">
-        <input type="checkbox" id="mentorCheck" onchange="el('btn-nextto4').disabled = !this.checked;">
-        <label for="mentorCheck">멘토와 함께 이 위험 신호에 대해 이야기 나눴어요</label>
+      ${promptRevealHtml(prompt)}
+      <div id="freechat-host-3"></div>
+      <div class="reflect-block">
+        <button type="button" class="secondary-btn demo-fill-btn" onclick="fillDemo('stage3reflect')">✨ 예시로 채우기</button>
+        <p class="reflect-q">🤔 이 Risk Flag에 대해 우리 팀은 어떻게 생각하나요? 이 위험을 줄이려면 뭘 해볼 수 있을까요?</p>
+        <textarea id="risk-reflect" placeholder="이 위험 신호에 대한 우리 팀의 생각을 적어보세요"></textarea>
+        <p class="chat-gate-hint">➡️ 위 자유 대화창에서 최소 1번은 질문해야 다음으로 넘어갈 수 있어요</p>
       </div>
       <div class="btn-row"><button class="step-btn" id="btn-nextto4" onclick="goToStation4()" disabled>다음으로 → 화면 설계</button></div>`;
+    renderFreeChat('freechat-host-3', '3');
+    el('risk-reflect').addEventListener('input', refreshStage3Gate);
   }catch(e){
     showError('result-3', e.message, 'submitStep3'); el('btn-3').disabled=false;
   }
 }
-function goToStation4(){ markDone(3); unlockPage(4); }
+function refreshStage3Gate(){
+  const txt = el('risk-reflect') ? el('risk-reflect').value.trim() : '';
+  el('btn-nextto4').disabled = !(txt && hasChatted('3'));
+}
+function goToStation4(){ state.riskReflection = (el('risk-reflect') && el('risk-reflect').value.trim()) || ''; markDone(3); unlockPage(4); }
 
 /* STATION 4 : MAP */
 async function submitStep4Map(){
@@ -692,7 +895,9 @@ async function submitStep4Map(){
     try{ data = JSON.parse(stripFence(raw,'json')); }
     catch(e){ el('result-4').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(raw)}</div>`; el('btn-4').disabled=false; return; }
     const recIdx = Math.min(3, Math.max(1, parseInt(data.recommend_index)||1)) - 1;
-    el('result-4').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR 추천</span>${escapeHtml(data.reason||'')}</div>${insightHtml(data.gamify_tip)}${insightHtml(data.insight)}`;
+    state.mapRecommendation = data;
+    el('result-4').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR 추천</span>${escapeHtml(data.reason||'')}</div>${insightHtml(data.gamify_tip)}${insightHtml(data.insight)}${promptRevealHtml(prompt)}<div id="freechat-host-4"></div>`;
+    renderFreeChat('freechat-host-4', '4');
     buildFlagshipSelectRow(recIdx);
     el('flagshipWrap').style.display = 'block';
   }catch(e){
@@ -713,9 +918,14 @@ function buildFlagshipSelectRow(recIdx){
 function selectFlagship(i){
   state.flagshipIndex = i;
   [0,1,2].forEach(idx=> el('flagchip-'+idx).classList.toggle('selected', idx===i));
-  el('btn-nextto5').disabled = false;
+  checkStation4Ready();
 }
-function goToStation5(){ markDone(4); unlockPage(5); }
+function checkStation4Ready(){
+  const reflectEl = el('map-reflect');
+  const ready = state.flagshipIndex!==null && reflectEl && reflectEl.value.trim() && hasChatted('4');
+  el('btn-nextto5').disabled = !ready;
+}
+function goToStation5(){ state.mapReflection = (el('map-reflect') && el('map-reflect').value.trim()) || ''; markDone(4); unlockPage(5); }
 
 /* STATION 5 : BUILD */
 async function submitStep5(){
@@ -726,14 +936,16 @@ async function submitStep5(){
   el('btn-5').disabled = true; showLoading('result-5');
   const prompt = `우리가 프로토타입으로 만들 화면은 "${flagshipScreen}"이야. 이 서비스의 게임화 요소는 "${state.gamify}"이고, 이 화면의 핵심 동작은 "${feature}"야.\n\n이 화면 하나를 실제로 작동하는 프로토타입 코드로 만들어줘. 조건:\n1) <style> 블록 하나와 그 아래 이어지는 HTML 마크업만 작성해 (DOCTYPE, html, head, body 태그는 쓰지 마)\n2) 화면 제목과 핵심 동작(${feature})을 중심으로 구성해줘\n3) 버튼을 누르면 화면 안의 텍스트나 상태가 실제로 바뀌는 간단한 자바스크립트를 10줄 이내로 추가해서, 정적인 화면이 아니라 실제로 눌러볼 수 있게 만들어줘\n4) 밝고 친근한 색상과 여백을 사용한 깔끔한 디자인으로 만들어\n5) 코드는 최대한 간결하게, 설명이나 주석 없이 코드만 출력해 (마크다운 코드펜스도 쓰지 마)`;
   try{
-    const raw = await callClaude(prompt);
+    const raw = await callClaude(prompt, 3000);
     const code = stripFence(raw,'html');
+    state.protoCode = code;
     el('result-5').innerHTML = `
       <div class="browser-frame">
         <div class="browser-chrome"><span></span><span></span><span></span><div class="url">${escapeHtml(state.teamName.toLowerCase().replace(/\s+/g,''))}.app</div></div>
         <iframe id="proto-frame" title="프로토타입 미리보기"></iframe>
       </div>
       <div class="proto-cheer">🎉 "${escapeHtml(flagshipScreen.split(/[-–—]/)[0].trim())}" 화면 완성!</div>
+      ${promptRevealHtml(prompt)}
       <div class="btn-row" style="justify-content:center;"><button class="step-btn" onclick="goToStation6()">다음으로 → 테스트·피치</button></div>`;
     el('proto-frame').srcdoc = code;
   }catch(e){
@@ -752,7 +964,8 @@ async function submitStep6a(){
     try{ data = JSON.parse(stripFence(raw,'json')); }
     catch(e){ el('result-6a').innerHTML = `<div class="ai-card"><span class="who">AI MENTOR</span>${escapeHtml(raw)}</div>`; el('btn-6a').disabled=false; return; }
     state.objectionQuestion = data.question || '';
-    el('result-6a').innerHTML = `<div class="customer-bubble"><span class="who">🗣️ 투자자의 질문</span><p>"${escapeHtml(state.objectionQuestion)}"</p></div>`;
+    el('result-6a').innerHTML = `<div class="customer-bubble"><span class="who">🗣️ 투자자의 질문</span><p>"${escapeHtml(state.objectionQuestion)}"</p></div>${promptRevealHtml(prompt)}<div id="freechat-host-6a"></div>`;
+    renderFreeChat('freechat-host-6a', '6a');
     el('objectionAnswerWrap').style.display = 'block';
   }catch(e){
     showError('result-6a', e.message, 'submitStep6a'); el('btn-6a').disabled=false;
@@ -760,13 +973,18 @@ async function submitStep6a(){
 }
 async function submitStep6b(){
   const answer = el('objectionAnswer').value.trim();
+  const err6b = el('err-6b');
   if(!answer){ el('objectionAnswer').style.borderColor='#FF5C7A'; el('objectionAnswer').focus(); return; }
+  if(!hasChatted('6a')){ err6b.textContent='먼저 위 자유 대화창에서 AI 멘토에게 최소 1번은 질문해보세요'; err6b.style.display='block'; return; }
+  err6b.style.display='none';
   el('btn-6b').disabled = true; showLoading('result-6b');
   const otherScreens = state.screens.filter((s,i)=> i!==state.flagshipIndex).join(', ');
   const prompt = `가상 고객의 질문 "${state.objectionQuestion}"에 우리 팀은 이렇게 답했어: "${answer}"\n\n지금까지의 문제, 비즈니스 모델, 이 답변, 그리고 앞으로 만들 예정인 다른 화면들(${otherScreens})까지 모두 반영해서 1분 분량의 발표 스크립트를 만들어줘. 구성은 문제 제기 → 해결책 소개 → 예상 질문에 대한 우리의 답 → 앞으로의 확장 계획 → 기대 임팩트 순서로. 발표자는 중고등학생이고 청중은 또래 친구들이야. 자신감 있고 신나는 톤으로, 300자 내외로 작성해.`;
   try{
     const text = await callClaude(prompt);
-    el('result-6b').innerHTML = `<div class="pitch-card"><p>${escapeHtml(text)}</p></div>`;
+    state.objectionAnswer = answer;
+    state.pitchScript = text;
+    el('result-6b').innerHTML = `<div class="pitch-card"><p>${escapeHtml(text)}</p></div>${promptRevealHtml(prompt)}`;
     markDone(6);
     setTimeout(fullConfetti, 200);
     el('finale').style.display = 'block';
@@ -774,6 +992,124 @@ async function submitStep6b(){
   }catch(e){
     showError('result-6b', e.message, 'submitStep6b'); el('btn-6b').disabled=false;
   }
+}
+
+/* 산출물 완성 목적: 스프린트 전체 결과를 팀이 가져갈 수 있는 파일 하나로 정리해서 다운로드한다.
+   지금까지는 새로고침하면 모든 입력/AI 피드백이 사라졌는데, 이 함수로 그 문제를 해결한다. */
+function freeChatSummaryHtml(stageKey, title){
+  const msgs = state.freeChatLogs[stageKey] || [];
+  if(!msgs.length) return '';
+  const rows = msgs.map(m => `<p class="chat-${m.role}"><b>${m.role==='user'?'우리 팀':'AI 멘토'}:</b> ${escapeHtml(m.text)}</p>`).join('');
+  return `<h3>${escapeHtml(title)} — 자유 대화 기록</h3>${rows}`;
+}
+function downloadSummary(){
+  const bm = state.businessModel || {};
+  const map = state.mapRecommendation || {};
+  const flagshipScreen = state.flagshipIndex!==null ? state.screens[state.flagshipIndex] : '';
+  const chosenIdea = state.selectedIdea===0 ? state.ideaA : (state.selectedIdea===1 ? state.ideaB : '');
+  const esc = escapeHtml;
+  const html = `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><title>${esc(state.teamName)} · Venture Sprint 결과 요약</title>
+<style>
+  body{font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif; max-width:760px; margin:40px auto; padding:0 20px; line-height:1.7; color:#20233A; background:#fff;}
+  h1{font-size:24px; margin-bottom:4px;}
+  .meta{color:#777; font-size:13px; margin-bottom:32px;}
+  .sec{margin-bottom:28px; padding:18px 20px; background:#F7F7FB; border-radius:14px; border:1px solid #E4E4EF;}
+  .sec h2{font-size:16px; margin:0 0 12px; color:#5B4FC4;}
+  .sec h3{font-size:13px; margin:16px 0 6px; color:#444;}
+  .sec p{margin:4px 0; font-size:14px;}
+  .sec ul{margin:4px 0; padding-left:20px;}
+  .badge{display:inline-block; font-size:11px; font-weight:700; color:#5B4FC4; background:#EDEAFB; border-radius:100px; padding:3px 10px; margin-bottom:8px;}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .box{background:#fff; border:1px solid #E4E4EF; border-radius:10px; padding:10px 12px;}
+  .box b{display:block; font-size:11px; color:#888; margin-bottom:4px;}
+  .chat-user{color:#5B4FC4;} .chat-ai{color:#333;}
+  .pitch{background:linear-gradient(135deg,#8C7AFF,#B26CE0 45%,#FF6B6B); color:#fff; border-radius:16px; padding:22px; white-space:pre-wrap; font-weight:600;}
+  code{white-space:pre-wrap; font-size:11px; display:block; background:#111; color:#7CFC9A; padding:12px; border-radius:8px; overflow-x:auto;}
+  @media print{ body{margin:0;} .sec{break-inside:avoid;} }
+</style></head>
+<body>
+  <h1>🚀 ${esc(state.teamName)} — Venture Sprint 결과 요약</h1>
+  <div class="meta">디자인 씽킹 × 린 스타트업 기반 AI 창업 스프린트 · 6단계 결과 기록</div>
+
+  <div class="sec">
+    <span class="badge">STAGE 01 · DISCOVER</span>
+    <h2>관찰 3가지</h2>
+    <ul>${state.observations.map((o,i)=>`<li><b>관찰 ${i+1}${i===state.selectedObs?' (선택됨)':''}:</b> ${esc(o)}</li>`).join('')}</ul>
+  </div>
+
+  <div class="sec">
+    <span class="badge">STAGE 02 · DEFINE</span>
+    <h2>문제 정의 (HMW)</h2>
+    <p>${esc(state.hmwSentence)}</p>
+    <h3>AI 멘토 평가</h3><p>${esc(state.problemAssessment)}</p>
+    <h3>AI 인사이트</h3><p>${esc(state.problemInsight)}</p>
+    <h3>우리 팀의 생각</h3>
+    <p><b>Q1. ${esc(state.reflectQ[0])}</b><br>${esc(state.reflectA[0])}</p>
+    <p><b>Q2. ${esc(state.reflectQ[1])}</b><br>${esc(state.reflectA[1])}</p>
+    ${freeChatSummaryHtml('2','문제 정의')}
+  </div>
+
+  <div class="sec">
+    <span class="badge">STAGE 03 · IDEATE</span>
+    <h2>선택한 아이디어 & 비즈니스 모델</h2>
+    <p><b>아이디어 A:</b> ${esc(state.ideaA)}</p>
+    <p><b>아이디어 B:</b> ${esc(state.ideaB)}</p>
+    <p><b>선택:</b> ${esc(chosenIdea)}</p>
+    <div class="grid">
+      <div class="box"><b>👤 고객</b>${esc(bm.customer||'-')}</div>
+      <div class="box"><b>⚡ 문제</b>${esc(bm.problem||'-')}</div>
+      <div class="box"><b>🛠️ 해결책</b>${esc(bm.solution||'-')}</div>
+      <div class="box"><b>💰 수익모델</b>${esc(bm.revenue||'-')}</div>
+    </div>
+    <h3>⭐ 핵심가치</h3><p>${esc(bm.value||'-')}</p>
+    <h3>⚠️ Risk Flag</h3><p>${esc(state.canvasRisk)}</p>
+    <h3>우리 팀의 반성</h3><p>${esc(state.riskReflection)}</p>
+    ${freeChatSummaryHtml('3','비즈니스 모델')}
+  </div>
+
+  <div class="sec">
+    <span class="badge">STAGE 04 · MAP</span>
+    <h2>화면 설계</h2>
+    <ul>${state.screens.map((s,i)=>`<li><b>화면 ${i+1}${i===state.flagshipIndex?' (프로토타입 선택)':''}:</b> ${esc(s)}</li>`).join('')}</ul>
+    <p><b>게임화 요소:</b> ${esc(state.gamify)}</p>
+    <h3>AI 추천 이유</h3><p>${esc(map.reason||'-')}</p>
+    <h3>게임화 팁</h3><p>${esc(map.gamify_tip||'-')}</p>
+    <h3>우리 팀의 생각</h3><p>${esc(state.mapReflection)}</p>
+    ${freeChatSummaryHtml('4','화면 설계')}
+  </div>
+
+  <div class="sec">
+    <span class="badge">STAGE 05 · BUILD</span>
+    <h2>프로토타입</h2>
+    <p><b>화면:</b> ${esc(flagshipScreen)}</p>
+    <p><b>핵심 동작:</b> ${esc(state.priorityFeature)}</p>
+    <h3>생성된 코드</h3>
+    <code>${esc(state.protoCode)}</code>
+  </div>
+
+  <div class="sec">
+    <span class="badge">STAGE 06 · TEST &amp; PITCH</span>
+    <h2>피치</h2>
+    <p><b>투자자 질문:</b> "${esc(state.objectionQuestion)}"</p>
+    <p><b>우리 팀의 답변:</b> ${esc(state.objectionAnswer)}</p>
+    ${freeChatSummaryHtml('6a','투자자 질문')}
+    <h3>최종 피치 스크립트</h3>
+    <div class="pitch">${esc(state.pitchScript)}</div>
+  </div>
+
+  <p style="color:#999; font-size:12px; margin-top:36px;">Venture Sprint · Founder Toolkit v3 — 이 문서는 브라우저에서 자동 생성되었습니다.</p>
+</body></html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${(state.teamName||'team').replace(/[^\w가-힣ㄱ-ㅎㅏ-ㅣ-]/g,'_')}-venture-sprint-summary.html`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=> URL.revokeObjectURL(url), 2000);
 }
 </script>
 </body>
